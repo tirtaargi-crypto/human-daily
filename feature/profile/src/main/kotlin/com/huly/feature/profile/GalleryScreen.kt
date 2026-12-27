@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.huly.designsystem.*
+import com.huly.designsystem.R
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.launch

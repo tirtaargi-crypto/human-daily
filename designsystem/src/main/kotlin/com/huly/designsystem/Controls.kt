@@ -219,19 +219,19 @@ private fun OptionRow(label: String, modifier: Modifier, control: @Composable ()
 
 @Composable
 fun HulySwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) =
-    OptionRow(label, Modifier.toggleable(checked, enabled, Role.Switch, onChange)) {
+    OptionRow(label, Modifier.toggleable(checked, enabled, Role.Switch, onValueChange = onChange)) {
         Switch(checked, null, enabled = enabled)
     }
 
 @Composable
 fun HulyCheckbox(label: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) =
-    OptionRow(label, Modifier.toggleable(checked, enabled, Role.Checkbox, onChange)) {
+    OptionRow(label, Modifier.toggleable(checked, enabled, Role.Checkbox, onValueChange = onChange)) {
         Checkbox(checked, null, enabled = enabled)
     }
 
 @Composable
 fun HulyRadio(label: String, selected: Boolean, onSelect: () -> Unit, enabled: Boolean = true) =
-    OptionRow(label, Modifier.selectable(selected, enabled, Role.RadioButton, onSelect)) {
+    OptionRow(label, Modifier.selectable(selected, enabled, Role.RadioButton, onClick = onSelect)) {
         RadioButton(selected, null, enabled = enabled)
     }
 
