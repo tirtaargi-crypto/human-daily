@@ -1,0 +1,84 @@
+package com.huly.navigation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import com.huly.designsystem.Depth
+import com.huly.designsystem.Huly
+import com.huly.designsystem.HulySurface
+import com.huly.designsystem.R
+import com.huly.designsystem.hulyDepth
+
+enum class TopLevel(val route: String, val label: String, val icon: Int) {
+    HOME("home", "Home", R.drawable.ic_home),
+    MODULES("modules", "Modules", R.drawable.ic_modules),
+    INSIGHTS("insights", "Insights", R.drawable.ic_insights),
+    PROFILE("profile", "Profile", R.drawable.ic_profile),
+}
+
+object Routes {
+    const val ABOUT = "profile/about"
+    const val GALLERY = "profile/gallery"
+}
+
+fun NavHostController.navigateTopLevel(route: String) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+@Composable
+fun HulyBottomBar(current: TopLevel, onSelect: (TopLevel) -> Unit) {
+    val c = Huly.colors
+    HulySurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)) {
+        Row(
+            Modifier.navigationBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            TopLevel.entries.forEach { item ->
+                val active = item == current
+                Column(
+                    Modifier.weight(1f).heightIn(min = 56.dp)
+                        .selectable(active, role = Role.Tab) { onSelect(item) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Box(
+                        Modifier.then(
+                            if (active) Modifier.hulyDepth(RoundedCornerShape(12.dp), Depth.PRESSED, c.accentSoft) else Modifier,
+                        ).padding(horizontal = 16.dp, vertical = 4.dp),
+                    ) {
+                        Icon(painterResource(item.icon), null, Modifier.size(22.dp), tint = if (active) c.textPrimary else c.textSecondary)
+                    }
+                    Text(
+                        item.label,
+                        color = if (active) c.textPrimary else c.textSecondary,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            }
+        }
+    }
+}

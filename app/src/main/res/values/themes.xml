@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Huly" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/huly_window</item>
+    </style>
+
+    <!-- The system splash is background only; IntroScreen animates the logo. -->
+    <style name="Theme.Huly.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/huly_window</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/Theme.Huly</item>
+    </style>
+</resources>
