@@ -1,35 +1,42 @@
 package com.huly.feature.modules
 
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.huly.designsystem.Huly
 import com.huly.designsystem.HulyListItem
+import com.huly.designsystem.R
+import com.huly.designsystem.ScreenHeader
+import com.huly.designsystem.SectionHeader
+import com.huly.designsystem.SettingsGroup
+import com.huly.designsystem.SettingsRow
 
-/** A module gets a route here only once its phase is implemented. */
-private val modules = listOf("Islamic Center", "Finance", "Health", "Productivity", "Learning", "Self Growth", "Utilities")
+/** A module moves up to the group once its phase is implemented. */
+private val upcoming = listOf("Finance", "Health", "Productivity", "Learning", "Self Growth", "Utilities")
 
 @Composable
-fun ModulesScreen(modifier: Modifier = Modifier) {
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp)) {
-        item(key = "title") {
-            Text(
-                "Modules", Modifier.semantics { heading() },
-                color = Huly.colors.textPrimary, style = MaterialTheme.typography.headlineMedium,
-            )
+fun ModulesScreen(onIslamic: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        ScreenHeader("Modules")
+        SettingsGroup {
+            SettingsRow(R.drawable.ic_prayer, "Islamic Center", value = "Quran, salat, doa", onClick = onIslamic)
         }
-        items(modules, key = { it }) { name ->
-            HulyListItem(name, trailing = "Segera")
-            HorizontalDivider(color = Huly.colors.border)
+        SectionHeader("Segera")
+        Column {
+            upcoming.forEach { name ->
+                HulyListItem(name)
+                HorizontalDivider(color = Huly.colors.border)
+            }
         }
     }
 }

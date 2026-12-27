@@ -194,6 +194,7 @@ fun AudioPlayerBar(
     onToggle: () -> Unit,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
 ) {
     HulySurface(modifier.fillMaxWidth()) {
         Row(
@@ -205,6 +206,7 @@ fun AudioPlayerBar(
             Column(Modifier.weight(1f)) {
                 Text(title, color = Huly.colors.textPrimary, style = MaterialTheme.typography.titleSmall)
                 Slider(position, onSeek, Modifier.semantics { contentDescription = "Posisi audio" })
+                actions()
             }
         }
     }

@@ -6,6 +6,8 @@ data class UserPreferences(
     val style: DesignStyle = DesignStyle.CLAY,
     val mode: ThemeMode = ThemeMode.SYSTEM,
     val name: String = "",
+    /** Absolute path of the profile photo, or empty. */
+    val photo: String = "",
 )
 
 interface PreferencesRepository {
@@ -13,4 +15,5 @@ interface PreferencesRepository {
     suspend fun setStyle(style: DesignStyle)
     suspend fun setMode(mode: ThemeMode)
     suspend fun setName(name: String)
+    suspend fun setPhoto(sourceUri: String)
 }

@@ -3,4 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
 }
 kotlin { jvmToolchain(21) }
-dependencies { api(libs.coroutines) }
+dependencies {
+    api(project(":core"))
+    api(libs.coroutines)
+}

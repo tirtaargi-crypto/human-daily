@@ -1,0 +1,34 @@
+package com.huly.data
+
+import android.content.Context
+import androidx.room.Room
+import com.huly.domain.AudioDownloader
+import com.huly.domain.IslamicSettingsRepository
+import com.huly.domain.QuranRepository
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class IslamicModule {
+    @Binds abstract fun quran(impl: QuranRepositoryImpl): QuranRepository
+    @Binds abstract fun settings(impl: IslamicSettingsStore): IslamicSettingsRepository
+    @Binds abstract fun downloader(impl: WorkAudioDownloader): AudioDownloader
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+    @Provides
+    @Singleton
+    fun database(@ApplicationContext context: Context): HulyDatabase =
+        Room.databaseBuilder(context, HulyDatabase::class.java, "huly.db").build()
+
+    @Provides
+    fun quranDao(database: HulyDatabase): QuranDao = database.quranDao()
+}

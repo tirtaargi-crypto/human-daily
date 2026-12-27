@@ -13,4 +13,5 @@ android {
 kotlin { jvmToolchain(21) }
 dependencies {
     implementation(project(":designsystem"))
+    implementation(libs.androidx.activity)
 }

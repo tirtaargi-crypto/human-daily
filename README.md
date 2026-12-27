@@ -1,6 +1,6 @@
 # huly — human daily
 
-Aplikasi Android native. Status: **Fase 1 (Foundation)**.
+Aplikasi Android native. Status: **Fase 2 (Islamic Center)**.
 
 ## Membangun
 
@@ -24,13 +24,13 @@ Prasyarat: JDK 21, Android SDK 36.
 | `navigation` | Tujuan utama dan bottom bar |
 | `feature/*` | Home, Modules, Insights, Profile |
 
-Modul `feature:islamic`, `finance`, `health`, `productivity`, `learning`, `growth`, dan
-`utilities` ditambahkan pada fasenya masing-masing.
+`feature/islamic` berisi Quran, salat, kiblat, doa, dan tasbih. Modul `finance`, `health`,
+`productivity`, `learning`, `growth`, dan `utilities` ditambahkan pada fasenya masing-masing.
 
 ## Roadmap
 
-- [x] 1. Foundation (belum diverifikasi build Android)
-- [ ] 2. Islamic Center
+- [x] 1. Foundation
+- [x] 2. Islamic Center (belum diverifikasi di perangkat; Asmaul Husna belum ada)
 - [ ] 3. Finance
 - [ ] 4. Health
 - [ ] 5. Productivity
@@ -38,19 +38,24 @@ Modul `feature:islamic`, `finance`, `health`, `productivity`, `learning`, `growt
 - [ ] 7. Integration (Home widget, Insights, Profile, Settings, bahasa)
 - [ ] 8. Quality Assurance
 
-## Catatan Fase 1
+## Sumber konten
 
-- Teks antarmuka masih ditulis langsung di kode, belum di `strings.xml`.
-- Room, Supabase, Media3, WorkManager, dan Coil belum dipasang karena belum ada yang memakainya.
-- Ikon launcher dan splash dipotong dari JPG 375×363 px. Ganti dengan PNG ≥1024 px atau SVG
-  agar tajam: `designsystem/src/main/res/drawable-nodpi/huly_logo.png` dan
-  `app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png`.
-- Splash sistem mengikuti tema perangkat, bukan pilihan tema di aplikasi.
+- Teks Al-Qur'an (Mushaf Standar Indonesia), terjemahan, tafsir: Kementerian Agama RI, melalui
+  API [EQuran.id](https://equran.id/apidev/v2). Audio murottal: [EveryAyah](https://everyayah.com).
+- Doa dan dzikir: API [EQuran.id](https://equran.id/apidev/doa); sumber tiap bacaan ada di kolomnya.
+- Syarat layanan EQuran.id (https://equran.id/terms): pemakaian wajar, data tidak boleh diperjualbelikan.
+  Penyimpanan offline tidak disebut di sana, jadi minta izin mereka sebelum merilis ke publik.
+- Jadwal salat, kiblat, tanggal Hijriah (Umm al-Qura) dihitung di perangkat.
 
-## Yang perlu disiapkan untuk fase berikutnya
+## Catatan
 
-- Sumber teks Al-Qur'an, terjemahan, tafsir, dan audio beserta lisensinya.
-- Proyek Supabase (URL dan anon key). Jangan pernah memasukkan service role key.
+- Data diambil saat pertama dibuka, lalu dibaca dari perangkat.
+- Pengingat adzan memakai suara alarm sistem. Rekaman adzan tidak disertakan; pengguna dapat
+  memilih suara sendiri lewat "Atur suara adzan".
+- Asmaul Husna belum ada karena belum ditemukan sumber yang terverifikasi.
+- Teks antarmuka masih ditulis di kode, belum di `strings.xml`.
+- Supabase belum dipasang (dibutuhkan proyek dan anon key).
+- Ikon dan splash dipotong dari JPG 375×363 px; ganti dengan PNG ≥1024 px atau SVG.
 
 ## Lisensi font
 

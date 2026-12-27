@@ -39,6 +39,12 @@ enum class TopLevel(val route: String, val label: String, val icon: Int) {
 object Routes {
     const val ABOUT = "profile/about"
     const val GALLERY = "profile/gallery"
+    const val APPEARANCE = "profile/appearance"
+    const val ISLAMIC = "modules/islamic?tab={tab}"
+    const val SURAH = "modules/islamic/surah/{number}?ayah={ayah}"
+
+    fun islamic(tab: Int) = "modules/islamic?tab=$tab"
+    fun surah(number: Int, ayah: Int) = "modules/islamic/surah/$number?ayah=$ayah"
 }
 
 fun NavHostController.navigateTopLevel(route: String) {

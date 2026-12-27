@@ -12,8 +12,8 @@ android {
         applicationId = "com.huly.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
     buildTypes {
         release {
@@ -34,6 +34,7 @@ dependencies {
     implementation(project(":feature:modules"))
     implementation(project(":feature:insights"))
     implementation(project(":feature:profile"))
+    implementation(project(":feature:islamic"))
     implementation(libs.androidx.core)
     implementation(libs.androidx.splash)
     implementation(libs.androidx.activity)
