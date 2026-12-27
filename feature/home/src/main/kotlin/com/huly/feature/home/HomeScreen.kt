@@ -52,6 +52,7 @@ fun HomeScreen(
     onPrayer: () -> Unit,
     onQuran: () -> Unit,
     onContinue: (LastRead) -> Unit,
+    onRecord: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val owner = LocalLifecycleOwner.current
@@ -146,6 +147,8 @@ fun HomeScreen(
             } else {
                 SettingsRow(R.drawable.ic_prayer, "Jadwal dan kiblat", onClick = onPrayer)
             }
+            GroupDivider()
+            SettingsRow(R.drawable.ic_wallet, "Catat transaksi", onClick = onRecord)
         }
     }
 }

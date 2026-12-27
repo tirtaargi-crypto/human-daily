@@ -43,6 +43,11 @@ object Routes {
     const val ISLAMIC = "modules/islamic?tab={tab}"
     const val SURAH = "modules/islamic/surah/{number}?ayah={ayah}"
 
+    const val FINANCE = "modules/finance"
+    const val TRANSACTION = "modules/finance/transaction?id={id}"
+
+    /** Id 0 records a new one. */
+    fun transaction(id: Long) = "modules/finance/transaction?id=$id"
     fun islamic(tab: Int) = "modules/islamic?tab=$tab"
     fun surah(number: Int, ayah: Int) = "modules/islamic/surah/$number?ayah=$ayah"
 }

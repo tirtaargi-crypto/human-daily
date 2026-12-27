@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -108,11 +110,16 @@ fun Skeleton(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun HulyProgress(progress: Float, label: String, modifier: Modifier = Modifier) {
+fun HulyProgress(
+    progress: Float,
+    label: String,
+    modifier: Modifier = Modifier,
+    color: Color = Huly.colors.accent,
+) {
     LinearProgressIndicator(
         progress = { progress.coerceIn(0f, 1f) },
         modifier = modifier.fillMaxWidth().height(8.dp).semantics { contentDescription = label },
-        color = Huly.colors.accent,
+        color = color,
         trackColor = Huly.colors.pressed,
     )
 }
@@ -207,6 +214,41 @@ fun AudioPlayerBar(
                 Text(title, color = Huly.colors.textPrimary, style = MaterialTheme.typography.titleSmall)
                 Slider(position, onSeek, Modifier.semantics { contentDescription = "Posisi audio" })
                 actions()
+            }
+        }
+    }
+}
+
+/** Two series per label, scaled to the largest value: accent for the first, gold for the second. */
+@Composable
+fun PairedBarChart(values: List<Triple<String, Long, Long>>, description: String, modifier: Modifier = Modifier) {
+    val c = Huly.colors
+    val max = values.maxOfOrNull { maxOf(it.second, it.third) }?.coerceAtLeast(1L) ?: 1L
+    val bar = if (values.size > 6) 6.dp else 12.dp
+    Row(
+        modifier.fillMaxWidth().height(148.dp).semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        values.forEach { (label, first, second) ->
+            Column(
+                Modifier.weight(1f).fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(
+                    Modifier.weight(1f),
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    listOf(first to c.accent, second to c.gold).forEach { (value, color) ->
+                        Box(
+                            Modifier.width(bar)
+                                .fillMaxHeight((value.toFloat() / max).coerceIn(0f, 1f))
+                                .background(color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)),
+                        )
+                    }
+                }
+                Text(label, color = c.textSecondary, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
         }
     }

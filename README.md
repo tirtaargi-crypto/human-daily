@@ -1,6 +1,6 @@
 # huly — human daily
 
-Aplikasi Android native. Status: **Fase 2 (Islamic Center)**.
+Aplikasi Android native. Status: **Fase 3 (Keuangan)**.
 
 ## Membangun
 
@@ -17,21 +17,22 @@ Prasyarat: JDK 21, Android SDK 36.
 | Modul | Isi |
 |---|---|
 | `app` | Activity, splash, NavHost, ViewModel utama |
-| `core` | Logika waktu dan kalender (Kotlin murni) |
-| `domain` | Model preferensi dan kontrak repository |
-| `data` | Preferensi dengan DataStore, binding Hilt |
+| `core` | Waktu, kalender, salat, kiblat, hitungan keuangan (Kotlin murni) |
+| `domain` | Model dan kontrak repository |
+| `data` | DataStore, Room, jaringan, unduhan, binding Hilt |
 | `designsystem` | Token, Clay/Neumorphism, tipografi, komponen |
 | `navigation` | Tujuan utama dan bottom bar |
 | `feature/*` | Home, Modules, Insights, Profile |
 
-`feature/islamic` berisi Quran, salat, kiblat, doa, dan tasbih. Modul `finance`, `health`,
-`productivity`, `learning`, `growth`, dan `utilities` ditambahkan pada fasenya masing-masing.
+`feature/islamic` berisi Quran, salat, kiblat, doa, dan tasbih. `feature/finance` berisi transaksi,
+anggaran, tabungan, dan grafik. Modul `health`, `productivity`, `learning`, `growth`, dan
+`utilities` ditambahkan pada fasenya masing-masing.
 
 ## Roadmap
 
 - [x] 1. Foundation
 - [x] 2. Islamic Center (belum diverifikasi di perangkat; Asmaul Husna belum ada)
-- [ ] 3. Finance
+- [x] 3. Finance (belum diverifikasi di perangkat)
 - [ ] 4. Health
 - [ ] 5. Productivity
 - [ ] 6. Learning & Self Growth
@@ -46,6 +47,15 @@ Prasyarat: JDK 21, Android SDK 36.
 - Syarat layanan EQuran.id (https://equran.id/terms): pemakaian wajar, data tidak boleh diperjualbelikan.
   Penyimpanan offline tidak disebut di sana, jadi minta izin mereka sebelum merilis ke publik.
 - Jadwal salat, kiblat, tanggal Hijriah (Umm al-Qura) dihitung di perangkat.
+
+## Keuangan
+
+- Semua angka dalam rupiah bulat. Grafik dan ringkasan hanya dari transaksi yang dicatat.
+- Anggaran berlaku tiap bulan. Notifikasi muncul saat pengeluaran bulan berjalan mencapai 80%
+  atau melewati batas.
+- Tabungan dicatat terpisah dan tidak dihitung sebagai pengeluaran.
+- Data hanya ada di perangkat; sinkronisasi menunggu Supabase.
+- Database naik ke versi 2 lewat migrasi manual, jadi data Fase 2 tetap ada.
 
 ## Catatan
 

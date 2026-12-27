@@ -20,6 +20,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -43,6 +44,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
 private val controlShape = RoundedCornerShape(14.dp)
@@ -120,6 +122,7 @@ fun HulyTextField(
     enabled: Boolean = true,
     error: String? = null,
     leadingIcon: Int? = null,
+    keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
@@ -136,6 +139,7 @@ fun HulyTextField(
             onValueChange = onValueChange,
             enabled = enabled,
             singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             interactionSource = source,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.textPrimary),
             cursorBrush = SolidColor(c.accent),

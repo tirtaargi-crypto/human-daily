@@ -38,7 +38,14 @@ interface QuranDao {
     suspend fun saveReading(entity: ReadingEntity)
 }
 
-@Database(entities = [BookmarkEntity::class, ReadingEntity::class], version = 1)
+@Database(
+    entities = [
+        BookmarkEntity::class, ReadingEntity::class,
+        TransactionEntity::class, BudgetEntity::class, GoalEntity::class, DepositEntity::class,
+    ],
+    version = 2,
+)
 abstract class HulyDatabase : RoomDatabase() {
     abstract fun quranDao(): QuranDao
+    abstract fun financeDao(): FinanceDao
 }

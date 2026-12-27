@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.huly.designsystem.Huly
+import com.huly.designsystem.GroupDivider
 import com.huly.designsystem.HulyListItem
 import com.huly.designsystem.R
 import com.huly.designsystem.ScreenHeader
@@ -19,10 +20,10 @@ import com.huly.designsystem.SettingsGroup
 import com.huly.designsystem.SettingsRow
 
 /** A module moves up to the group once its phase is implemented. */
-private val upcoming = listOf("Finance", "Health", "Productivity", "Learning", "Self Growth", "Utilities")
+private val upcoming = listOf("Health", "Productivity", "Learning", "Self Growth", "Utilities")
 
 @Composable
-fun ModulesScreen(onIslamic: () -> Unit, modifier: Modifier = Modifier) {
+fun ModulesScreen(onIslamic: () -> Unit, onFinance: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -30,6 +31,8 @@ fun ModulesScreen(onIslamic: () -> Unit, modifier: Modifier = Modifier) {
         ScreenHeader("Modules")
         SettingsGroup {
             SettingsRow(R.drawable.ic_prayer, "Islamic Center", value = "Quran, salat, doa", onClick = onIslamic)
+            GroupDivider()
+            SettingsRow(R.drawable.ic_wallet, "Keuangan", value = "Transaksi, anggaran, tabungan", onClick = onFinance)
         }
         SectionHeader("Segera")
         Column {

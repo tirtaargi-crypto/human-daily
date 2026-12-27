@@ -7,4 +7,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "huly"
 include(":app", ":core", ":domain", ":data", ":designsystem", ":navigation")
-include(":feature:home", ":feature:modules", ":feature:insights", ":feature:profile", ":feature:islamic")
+include(":feature:home", ":feature:modules", ":feature:insights", ":feature:profile", ":feature:islamic", ":feature:finance")

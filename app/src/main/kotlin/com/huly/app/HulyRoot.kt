@@ -17,6 +17,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.huly.designsystem.Huly
 import com.huly.domain.UserPreferences
+import com.huly.feature.finance.FinanceScreen
+import com.huly.feature.finance.TransactionScreen
 import com.huly.feature.home.HomeScreen
 import com.huly.feature.insights.InsightsScreen
 import com.huly.feature.islamic.IslamicScreen
@@ -51,8 +53,8 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
     Scaffold(
         containerColor = Huly.colors.background,
         bottomBar = {
-            // The reader is distraction free.
-            if (route != Routes.SURAH) {
+            // The reader and the entry form are distraction free.
+            if (route != Routes.SURAH && route != Routes.TRANSACTION) {
                 HulyBottomBar(current) {
                     // Tapping the active tab returns to its root.
                     if (it == current) navController.popBackStack(it.route, inclusive = false)
@@ -71,10 +73,29 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                         onPrayer = { openModule(Routes.islamic(1)) },
                         onQuran = { openModule(Routes.islamic(0)) },
                         onContinue = { openModule(Routes.surah(it.surah, it.ayah)) },
+                        onRecord = {
+                            openModule(Routes.FINANCE)
+                            navController.navigate(Routes.transaction(0))
+                        },
                     )
                 }
                 composable(TopLevel.MODULES.route) {
-                    ModulesScreen(onIslamic = { navController.navigate(Routes.islamic(0)) })
+                    ModulesScreen(
+                        onIslamic = { navController.navigate(Routes.islamic(0)) },
+                        onFinance = { navController.navigate(Routes.FINANCE) },
+                    )
+                }
+                composable(Routes.FINANCE) {
+                    FinanceScreen(
+                        onBack = { navController.popBackStack() },
+                        onEdit = { navController.navigate(Routes.transaction(it)) { launchSingleTop = true } },
+                    )
+                }
+                composable(
+                    Routes.TRANSACTION,
+                    arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }),
+                ) {
+                    TransactionScreen(onBack = { navController.popBackStack() })
                 }
                 composable(
                     Routes.ISLAMIC,
