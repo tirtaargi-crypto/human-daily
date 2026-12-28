@@ -45,6 +45,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
 private val controlShape = RoundedCornerShape(14.dp)
@@ -123,6 +125,7 @@ fun HulyTextField(
     error: String? = null,
     leadingIcon: Int? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
+    secret: Boolean = false,
 ) {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
@@ -140,6 +143,7 @@ fun HulyTextField(
             enabled = enabled,
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
             interactionSource = source,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.textPrimary),
             cursorBrush = SolidColor(c.accent),

@@ -61,11 +61,13 @@ data class ProfileSummary(val bookmarks: Int, val surahsRead: Int, val tasbih: I
 fun ProfileScreen(
     preferences: UserPreferences,
     summary: ProfileSummary,
+    account: String?,
     onName: (String) -> Unit,
     onPhoto: (String) -> Unit,
     onAppearance: () -> Unit,
     onPrayer: () -> Unit,
     onClearAudio: () -> Unit,
+    onAccount: () -> Unit,
     onAbout: () -> Unit,
     onGallery: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -158,6 +160,10 @@ fun ProfileScreen(
 
         SectionHeader("Data")
         SettingsGroup {
+            SettingsRow(
+                R.drawable.ic_cloud, "Akun dan cadangan", value = account ?: "Belum masuk", onClick = onAccount,
+            )
+            GroupDivider()
             val size = String.format(Locale.forLanguageTag("id-ID"), "%.1f MB", summary.audioBytes / 1_048_576.0)
             SettingsRow(
                 R.drawable.ic_storage, "Audio offline", value = size,

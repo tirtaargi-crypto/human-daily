@@ -20,10 +20,15 @@ import com.huly.designsystem.SettingsGroup
 import com.huly.designsystem.SettingsRow
 
 /** A module moves up to the group once its phase is implemented. */
-private val upcoming = listOf("Health", "Productivity", "Learning", "Self Growth", "Utilities")
+private val upcoming = listOf("Productivity", "Learning", "Self Growth", "Utilities")
 
 @Composable
-fun ModulesScreen(onIslamic: () -> Unit, onFinance: () -> Unit, modifier: Modifier = Modifier) {
+fun ModulesScreen(
+    onIslamic: () -> Unit,
+    onFinance: () -> Unit,
+    onHealth: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -33,6 +38,8 @@ fun ModulesScreen(onIslamic: () -> Unit, onFinance: () -> Unit, modifier: Modifi
             SettingsRow(R.drawable.ic_prayer, "Islamic Center", value = "Quran, salat, doa", onClick = onIslamic)
             GroupDivider()
             SettingsRow(R.drawable.ic_wallet, "Keuangan", value = "Transaksi, anggaran, tabungan", onClick = onFinance)
+            GroupDivider()
+            SettingsRow(R.drawable.ic_health, "Kesehatan", value = "Latihan, air minum, tidur", onClick = onHealth)
         }
         SectionHeader("Segera")
         Column {

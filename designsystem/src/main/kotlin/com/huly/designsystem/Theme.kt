@@ -48,6 +48,8 @@ private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) 
     TextStyle(fontFamily = inter, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
 
 private val type = Typography(
+    displayLarge = style(56, 64, FontWeight.SemiBold),
+    displayMedium = style(44, 52, FontWeight.SemiBold),
     displaySmall = style(32, 40, FontWeight.SemiBold),
     headlineLarge = style(28, 36, FontWeight.SemiBold),
     headlineMedium = style(24, 32, FontWeight.SemiBold),

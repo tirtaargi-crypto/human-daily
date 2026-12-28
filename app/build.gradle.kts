@@ -12,8 +12,8 @@ android {
         applicationId = "com.huly.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
     }
     buildTypes {
         release {
@@ -36,11 +36,13 @@ dependencies {
     implementation(project(":feature:profile"))
     implementation(project(":feature:islamic"))
     implementation(project(":feature:finance"))
+    implementation(project(":feature:health"))
     implementation(libs.androidx.core)
     implementation(libs.androidx.splash)
     implementation(libs.androidx.activity)
     implementation(libs.lifecycle.compose)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.hilt)
+    implementation(libs.hilt.navigation)
     ksp(libs.hilt.compiler)
 }

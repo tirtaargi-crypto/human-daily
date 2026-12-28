@@ -12,7 +12,9 @@ import androidx.room.Upsert
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 
+@Serializable
 @Entity(tableName = "transactions", indices = [Index("date")])
 data class TransactionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long,
@@ -24,9 +26,11 @@ data class TransactionEntity(
     val note: String,
 )
 
+@Serializable
 @Entity(tableName = "budgets")
 data class BudgetEntity(@PrimaryKey val category: String, val amount: Long)
 
+@Serializable
 @Entity(tableName = "goals")
 data class GoalEntity(
     @PrimaryKey(autoGenerate = true) val id: Long,
@@ -35,6 +39,7 @@ data class GoalEntity(
     val createdAt: Long,
 )
 
+@Serializable
 @Entity(tableName = "deposits", indices = [Index("goalId")])
 data class DepositEntity(
     @PrimaryKey(autoGenerate = true) val id: Long,

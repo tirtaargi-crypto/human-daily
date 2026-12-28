@@ -40,9 +40,12 @@ object Routes {
     const val ABOUT = "profile/about"
     const val GALLERY = "profile/gallery"
     const val APPEARANCE = "profile/appearance"
+    const val ACCOUNT = "profile/account"
     const val ISLAMIC = "modules/islamic?tab={tab}"
     const val SURAH = "modules/islamic/surah/{number}?ayah={ayah}"
 
+    const val HEALTH = "modules/health"
+    const val WORKOUT = "modules/health/workout"
     const val FINANCE = "modules/finance"
     const val TRANSACTION = "modules/finance/transaction?id={id}"
 

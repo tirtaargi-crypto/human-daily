@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -19,12 +20,16 @@ import com.huly.designsystem.Huly
 import com.huly.domain.UserPreferences
 import com.huly.feature.finance.FinanceScreen
 import com.huly.feature.finance.TransactionScreen
+import com.huly.feature.health.HealthScreen
+import com.huly.feature.health.SessionScreen
 import com.huly.feature.home.HomeScreen
 import com.huly.feature.insights.InsightsScreen
 import com.huly.feature.islamic.IslamicScreen
 import com.huly.feature.islamic.ReaderScreen
 import com.huly.feature.modules.ModulesScreen
 import com.huly.feature.profile.AboutScreen
+import com.huly.feature.profile.AccountActions
+import com.huly.feature.profile.AccountScreen
 import com.huly.feature.profile.AppearanceScreen
 import com.huly.feature.profile.GalleryScreen
 import com.huly.feature.profile.ProfileScreen
@@ -43,6 +48,9 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
     val islamic by viewModel.islamic.collectAsStateWithLifecycle()
     val lastRead by viewModel.lastRead.collectAsStateWithLifecycle()
     val summary by viewModel.summary.collectAsStateWithLifecycle()
+    // Held by the activity, so a running backup or restore survives leaving the screen.
+    val accountModel: AccountViewModel = hiltViewModel()
+    val account by accountModel.ui.collectAsStateWithLifecycle()
 
     // Deep screens live under Modules so the bottom bar stays truthful.
     fun openModule(target: String) {
@@ -53,8 +61,8 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
     Scaffold(
         containerColor = Huly.colors.background,
         bottomBar = {
-            // The reader and the entry form are distraction free.
-            if (route != Routes.SURAH && route != Routes.TRANSACTION) {
+            // The reader, the entry form and a running workout are distraction free.
+            if (route != Routes.SURAH && route != Routes.TRANSACTION && route != Routes.WORKOUT) {
                 HulyBottomBar(current) {
                     // Tapping the active tab returns to its root.
                     if (it == current) navController.popBackStack(it.route, inclusive = false)
@@ -83,7 +91,17 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                     ModulesScreen(
                         onIslamic = { navController.navigate(Routes.islamic(0)) },
                         onFinance = { navController.navigate(Routes.FINANCE) },
+                        onHealth = { navController.navigate(Routes.HEALTH) },
                     )
+                }
+                composable(Routes.HEALTH) {
+                    HealthScreen(
+                        onBack = { navController.popBackStack() },
+                        onStart = { navController.navigate(Routes.WORKOUT) { launchSingleTop = true } },
+                    )
+                }
+                composable(Routes.WORKOUT) {
+                    SessionScreen(onBack = { navController.popBackStack(Routes.WORKOUT, inclusive = true) })
                 }
                 composable(Routes.FINANCE) {
                     FinanceScreen(
@@ -122,11 +140,13 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                     ProfileScreen(
                         preferences = preferences,
                         summary = summary,
+                        account = account.email,
                         onName = { viewModel.setName(it) },
                         onPhoto = { viewModel.setPhoto(it) },
                         onAppearance = { navController.navigate(Routes.APPEARANCE) },
                         onPrayer = { openModule(Routes.islamic(1)) },
                         onClearAudio = { viewModel.clearAudio() },
+                        onAccount = { navController.navigate(Routes.ACCOUNT) },
                         onAbout = { navController.navigate(Routes.ABOUT) },
                         onGallery = if (BuildConfig.DEBUG) {
                             { navController.navigate(Routes.GALLERY) }
@@ -139,6 +159,22 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                         mode = preferences.mode,
                         onStyle = { viewModel.setStyle(it) },
                         onMode = { viewModel.setMode(it) },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(Routes.ACCOUNT) {
+                    AccountScreen(
+                        ui = account,
+                        actions = AccountActions(
+                            signIn = accountModel::signIn,
+                            signUp = accountModel::signUp,
+                            signOut = accountModel::signOut,
+                            backup = accountModel::backup,
+                            restore = accountModel::restore,
+                            delete = accountModel::delete,
+                            setAuto = accountModel::setAuto,
+                            dismissConflict = accountModel::dismissConflict,
+                        ),
                         onBack = { navController.popBackStack() },
                     )
                 }

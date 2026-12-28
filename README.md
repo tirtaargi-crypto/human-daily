@@ -1,6 +1,6 @@
 # huly — human daily
 
-Aplikasi Android native. Status: **Fase 3 (Keuangan)**.
+Aplikasi Android native. Status: **Fase 4 (Kesehatan) dan akun Supabase**.
 
 ## Membangun
 
@@ -17,7 +17,7 @@ Prasyarat: JDK 21, Android SDK 36.
 | Modul | Isi |
 |---|---|
 | `app` | Activity, splash, NavHost, ViewModel utama |
-| `core` | Waktu, kalender, salat, kiblat, hitungan keuangan (Kotlin murni) |
+| `core` | Waktu, kalender, salat, kiblat, keuangan, program latihan (Kotlin murni) |
 | `domain` | Model dan kontrak repository |
 | `data` | DataStore, Room, jaringan, unduhan, binding Hilt |
 | `designsystem` | Token, Clay/Neumorphism, tipografi, komponen |
@@ -25,15 +25,16 @@ Prasyarat: JDK 21, Android SDK 36.
 | `feature/*` | Home, Modules, Insights, Profile |
 
 `feature/islamic` berisi Quran, salat, kiblat, doa, dan tasbih. `feature/finance` berisi transaksi,
-anggaran, tabungan, dan grafik. Modul `health`, `productivity`, `learning`, `growth`, dan
-`utilities` ditambahkan pada fasenya masing-masing.
+anggaran, tabungan, dan grafik. `feature/health` berisi program latihan, pustaka gerakan, timer,
+air minum, dan jurnal tidur. Modul `productivity`, `learning`, `growth`, dan `utilities`
+ditambahkan pada fasenya masing-masing.
 
 ## Roadmap
 
 - [x] 1. Foundation
 - [x] 2. Islamic Center (belum diverifikasi di perangkat; Asmaul Husna belum ada)
 - [x] 3. Finance (belum diverifikasi di perangkat)
-- [ ] 4. Health
+- [x] 4. Health (belum diverifikasi di perangkat)
 - [ ] 5. Productivity
 - [ ] 6. Learning & Self Growth
 - [ ] 7. Integration (Home widget, Insights, Profile, Settings, bahasa)
@@ -54,8 +55,43 @@ anggaran, tabungan, dan grafik. Modul `health`, `productivity`, `learning`, `gro
 - Anggaran berlaku tiap bulan. Notifikasi muncul saat pengeluaran bulan berjalan mencapai 80%
   atau melewati batas.
 - Tabungan dicatat terpisah dan tidak dihitung sebagai pengeluaran.
-- Data hanya ada di perangkat; sinkronisasi menunggu Supabase.
-- Database naik ke versi 2 lewat migrasi manual, jadi data Fase 2 tetap ada.
+- Data disimpan di perangkat dan ikut cadangan bila pengguna masuk akun.
+- Database naik lewat migrasi manual (versi 3 di Fase 4), jadi data lama tetap ada.
+
+## Kesehatan
+
+- Program latihan disusun dari usia, pengalaman, waktu, bagian tubuh yang dijaga, dan riwayat.
+  Tanpa alat (cukup kursi, meja, atau dinding).
+- Teks panduan gerakan dan aturan program ditulis untuk aplikasi ini dan **belum ditinjau pelatih
+  atau tenaga medis**. Tinjau dulu sebelum rilis ke publik.
+- Tidak ada hitungan kalori atau BMI.
+
+## Akun dan cadangan (Supabase)
+
+- Akun opsional. Yang dicadangkan: keuangan, kesehatan, ayat ditandai, riwayat baca, pengaturan
+  ibadah, dan nama. Foto dan audio tidak ikut.
+- Ini cadangan penuh satu akun, bukan sinkronisasi per baris. Cadangan di server yang belum pernah
+  dilihat HP ini tidak ditimpa tanpa persetujuan pengguna. Pulihkan mengganti seluruh data di HP.
+- URL proyek dan publishable key ada di `data/.../SupabaseApi.kt`. Keduanya memang boleh publik;
+  akses dibatasi Row Level Security. **Jangan pernah** memasukkan secret/service_role key.
+- Data di server dienkripsi oleh infrastruktur Supabase saja, bukan end-to-end: pemilik proyek
+  dapat membacanya.
+- Email bawaan Supabase hanya mengirim ke anggota organisasi proyek dan sangat dibatasi. Untuk
+  pengguna lain, pasang SMTP sendiri.
+
+Skema server (sudah diterapkan pada proyek):
+
+```sql
+create table public.backups (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  revision bigint not null default 1 check (revision > 0),
+  upload_id uuid not null,
+  device text not null check (char_length(device) <= 80),
+  data jsonb not null check (pg_column_size(data) <= 5242880),
+  updated_at timestamptz not null default now()
+);
+-- RLS aktif, anon tanpa akses, pengguna hanya bisa membaca dan mengubah barisnya sendiri.
+```
 
 ## Catatan
 
@@ -64,7 +100,6 @@ anggaran, tabungan, dan grafik. Modul `health`, `productivity`, `learning`, `gro
   memilih suara sendiri lewat "Atur suara adzan".
 - Asmaul Husna belum ada karena belum ditemukan sumber yang terverifikasi.
 - Teks antarmuka masih ditulis di kode, belum di `strings.xml`.
-- Supabase belum dipasang (dibutuhkan proyek dan anon key).
 - Ikon dan splash dipotong dari JPG 375×363 px; ganti dengan PNG ≥1024 px atau SVG.
 
 ## Lisensi font

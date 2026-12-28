@@ -10,10 +10,13 @@ import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 
+@Serializable
 @Entity(tableName = "bookmarks", primaryKeys = ["surah", "ayah"])
 data class BookmarkEntity(val surah: Int, val ayah: Int, val surahName: String, val createdAt: Long)
 
+@Serializable
 @Entity(tableName = "reading")
 data class ReadingEntity(@PrimaryKey val surah: Int, val ayah: Int, val surahName: String, val updatedAt: Long)
 
@@ -42,10 +45,13 @@ interface QuranDao {
     entities = [
         BookmarkEntity::class, ReadingEntity::class,
         TransactionEntity::class, BudgetEntity::class, GoalEntity::class, DepositEntity::class,
+        WorkoutEntity::class, WaterEntity::class, SleepEntity::class,
     ],
-    version = 2,
+    version = 3,
 )
 abstract class HulyDatabase : RoomDatabase() {
     abstract fun quranDao(): QuranDao
     abstract fun financeDao(): FinanceDao
+    abstract fun healthDao(): HealthDao
+    abstract fun backupDao(): BackupDao
 }
