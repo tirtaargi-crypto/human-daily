@@ -18,6 +18,9 @@ data class Tables(
     val workouts: List<WorkoutEntity> = emptyList(),
     val water: List<WaterEntity> = emptyList(),
     val sleep: List<SleepEntity> = emptyList(),
+    val tasks: List<TaskEntity> = emptyList(),
+    val subtasks: List<SubtaskEntity> = emptyList(),
+    val taskDone: List<TaskDoneEntity> = emptyList(),
 )
 
 @Dao
@@ -31,6 +34,9 @@ interface BackupDao {
     @Query("SELECT * FROM workouts") suspend fun workouts(): List<WorkoutEntity>
     @Query("SELECT * FROM water") suspend fun water(): List<WaterEntity>
     @Query("SELECT * FROM sleep") suspend fun sleep(): List<SleepEntity>
+    @Query("SELECT * FROM tasks") suspend fun tasks(): List<TaskEntity>
+    @Query("SELECT * FROM subtasks") suspend fun subtasks(): List<SubtaskEntity>
+    @Query("SELECT * FROM task_done") suspend fun taskDone(): List<TaskDoneEntity>
 
     @Query("DELETE FROM bookmarks") suspend fun clearBookmarks()
     @Query("DELETE FROM reading") suspend fun clearReading()
@@ -41,6 +47,9 @@ interface BackupDao {
     @Query("DELETE FROM workouts") suspend fun clearWorkouts()
     @Query("DELETE FROM water") suspend fun clearWater()
     @Query("DELETE FROM sleep") suspend fun clearSleep()
+    @Query("DELETE FROM tasks") suspend fun clearTasks()
+    @Query("DELETE FROM subtasks") suspend fun clearSubtasks()
+    @Query("DELETE FROM task_done") suspend fun clearTaskDone()
 
     @Insert suspend fun insertBookmarks(rows: List<BookmarkEntity>)
     @Insert suspend fun insertReading(rows: List<ReadingEntity>)
@@ -51,15 +60,19 @@ interface BackupDao {
     @Insert suspend fun insertWorkouts(rows: List<WorkoutEntity>)
     @Insert suspend fun insertWater(rows: List<WaterEntity>)
     @Insert suspend fun insertSleep(rows: List<SleepEntity>)
+    @Insert suspend fun insertTasks(rows: List<TaskEntity>)
+    @Insert suspend fun insertSubtasks(rows: List<SubtaskEntity>)
+    @Insert suspend fun insertTaskDone(rows: List<TaskDoneEntity>)
 
     @Transaction
     suspend fun read(): Tables = Tables(
         bookmarks(), reading(), transactions(), budgets(), goals(), deposits(), workouts(), water(), sleep(),
+        tasks(), subtasks(), taskDone(),
     )
 
     /** All or nothing: a bad backup leaves the data on the phone untouched. */
     @Transaction
-    suspend fun replace(tables: Tables) {
+    suspend fun replace(tables: Tables, withTasks: Boolean) {
         clearBookmarks()
         clearReading()
         clearTransactions()
@@ -78,5 +91,13 @@ interface BackupDao {
         insertWorkouts(tables.workouts)
         insertWater(tables.water)
         insertSleep(tables.sleep)
+        // A backup made before tasks existed must not wipe the ones on the phone.
+        if (!withTasks) return
+        clearTasks()
+        clearSubtasks()
+        clearTaskDone()
+        insertTasks(tables.tasks)
+        insertSubtasks(tables.subtasks)
+        insertTaskDone(tables.taskDone)
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -27,6 +28,9 @@ import com.huly.feature.insights.InsightsScreen
 import com.huly.feature.islamic.IslamicScreen
 import com.huly.feature.islamic.ReaderScreen
 import com.huly.feature.modules.ModulesScreen
+import com.huly.feature.productivity.ProductivityScreen
+import com.huly.feature.productivity.ReminderScheduler
+import com.huly.feature.productivity.TaskScreen
 import com.huly.feature.profile.AboutScreen
 import com.huly.feature.profile.AccountActions
 import com.huly.feature.profile.AccountScreen
@@ -51,6 +55,12 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
     // Held by the activity, so a running backup or restore survives leaving the screen.
     val accountModel: AccountViewModel = hiltViewModel()
     val account by accountModel.ui.collectAsStateWithLifecycle()
+    val updateModel: UpdateViewModel = hiltViewModel()
+    val update by updateModel.ui.collectAsStateWithLifecycle()
+    UpdateDialog(update, updateModel::start, updateModel::later)
+    // Alarms are lost when an app is force stopped, so set them again on every start.
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { ReminderScheduler.refresh(context) }
 
     // Deep screens live under Modules so the bottom bar stays truthful.
     fun openModule(target: String) {
@@ -61,8 +71,9 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
     Scaffold(
         containerColor = Huly.colors.background,
         bottomBar = {
-            // The reader, the entry form and a running workout are distraction free.
-            if (route != Routes.SURAH && route != Routes.TRANSACTION && route != Routes.WORKOUT) {
+            // The reader, the entry forms and a running workout are distraction free.
+            val focused = route in listOf(Routes.SURAH, Routes.TRANSACTION, Routes.WORKOUT, Routes.TASK)
+            if (!focused) {
                 HulyBottomBar(current) {
                     // Tapping the active tab returns to its root.
                     if (it == current) navController.popBackStack(it.route, inclusive = false)
@@ -92,7 +103,23 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                         onIslamic = { navController.navigate(Routes.islamic(0)) },
                         onFinance = { navController.navigate(Routes.FINANCE) },
                         onHealth = { navController.navigate(Routes.HEALTH) },
+                        onProductivity = { navController.navigate(Routes.PRODUCTIVITY) },
                     )
+                }
+                composable(Routes.PRODUCTIVITY) {
+                    ProductivityScreen(
+                        onBack = { navController.popBackStack() },
+                        onEdit = { id, day -> navController.navigate(Routes.task(id, day)) { launchSingleTop = true } },
+                    )
+                }
+                composable(
+                    Routes.TASK,
+                    arguments = listOf(
+                        navArgument("id") { type = NavType.LongType; defaultValue = 0L },
+                        navArgument("day") { type = NavType.LongType; defaultValue = -1L },
+                    ),
+                ) {
+                    TaskScreen(onBack = { navController.popBackStack(Routes.TASK, inclusive = true) })
                 }
                 composable(Routes.HEALTH) {
                     HealthScreen(
@@ -178,7 +205,17 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                         onBack = { navController.popBackStack() },
                     )
                 }
-                composable(Routes.ABOUT) { AboutScreen(BuildConfig.VERSION_NAME, { navController.popBackStack() }) }
+                composable(Routes.ABOUT) {
+                    AboutScreen(
+                        version = BuildConfig.VERSION_NAME,
+                        onBack = { navController.popBackStack() },
+                        onCheckUpdate = if (BuildConfig.DEBUG) null else {
+                            { updateModel.check(manual = true) }
+                        },
+                        checking = update.checking,
+                        updateMessage = update.message,
+                    )
+                }
                 if (BuildConfig.DEBUG) {
                     composable(Routes.GALLERY) { GalleryScreen({ navController.popBackStack() }) }
                 }

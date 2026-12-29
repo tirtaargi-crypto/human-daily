@@ -30,7 +30,7 @@ object DatabaseModule {
     @Singleton
     fun database(@ApplicationContext context: Context): HulyDatabase =
         Room.databaseBuilder(context, HulyDatabase::class.java, "huly.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build()
 
     @Provides
@@ -44,4 +44,7 @@ object DatabaseModule {
 
     @Provides
     fun backupDao(database: HulyDatabase): BackupDao = database.backupDao()
+
+    @Provides
+    fun taskDao(database: HulyDatabase): TaskDao = database.taskDao()
 }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -156,6 +157,8 @@ fun MonthCalendar(
     selected: LocalDate?,
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    /** Days that get a dot. */
+    marked: Set<LocalDate> = emptySet(),
 ) {
     val c = Huly.colors
     Column(modifier.fillMaxWidth()) {
@@ -184,6 +187,12 @@ fun MonthCalendar(
                                 color = if (active) c.onAccent else c.textPrimary,
                                 style = MaterialTheme.typography.bodyMedium,
                             )
+                            if (day in marked) {
+                                Box(
+                                    Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp).size(5.dp)
+                                        .background(if (active) c.onAccent else c.gold, CircleShape),
+                                )
+                            }
                         }
                     }
                 }

@@ -20,13 +20,14 @@ import com.huly.designsystem.SettingsGroup
 import com.huly.designsystem.SettingsRow
 
 /** A module moves up to the group once its phase is implemented. */
-private val upcoming = listOf("Productivity", "Learning", "Self Growth", "Utilities")
+private val upcoming = listOf("Learning", "Self Growth", "Utilities")
 
 @Composable
 fun ModulesScreen(
     onIslamic: () -> Unit,
     onFinance: () -> Unit,
     onHealth: () -> Unit,
+    onProductivity: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -40,6 +41,10 @@ fun ModulesScreen(
             SettingsRow(R.drawable.ic_wallet, "Keuangan", value = "Transaksi, anggaran, tabungan", onClick = onFinance)
             GroupDivider()
             SettingsRow(R.drawable.ic_health, "Kesehatan", value = "Latihan, air minum, tidur", onClick = onHealth)
+            GroupDivider()
+            SettingsRow(
+                R.drawable.ic_calendar, "Produktivitas", value = "Kalender, tugas, pengingat", onClick = onProductivity,
+            )
         }
         SectionHeader("Segera")
         Column {

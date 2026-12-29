@@ -74,7 +74,7 @@ fun AccountScreen(ui: AccountUi, actions: AccountActions, onBack: () -> Unit, mo
             Text(it, color = if (ui.failed) c.error else c.textPrimary, style = MaterialTheme.typography.bodyMedium)
         }
         Text(
-            "Yang dicadangkan: keuangan, kesehatan, ayat ditandai, riwayat baca, pengaturan ibadah, dan nama. " +
+            "Yang dicadangkan: tugas, keuangan, kesehatan, ayat ditandai, riwayat baca, pengaturan ibadah, dan nama. " +
                 "Foto profil dan audio tidak ikut.",
             color = c.textSecondary, style = MaterialTheme.typography.bodySmall,
         )

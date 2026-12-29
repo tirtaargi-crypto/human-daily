@@ -11,7 +11,8 @@ import com.huly.domain.IslamicSettings
 import com.huly.domain.Place
 import kotlinx.serialization.Serializable
 
-internal const val SNAPSHOT_VERSION = 1
+/** 2 added tasks. */
+internal const val SNAPSHOT_VERSION = 2
 
 /** The document stored in the `backups.data` column. New fields need defaults. */
 @Serializable

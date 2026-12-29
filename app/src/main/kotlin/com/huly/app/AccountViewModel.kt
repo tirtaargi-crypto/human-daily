@@ -7,6 +7,7 @@ import com.huly.domain.AccountRepository
 import com.huly.domain.BackupResult
 import com.huly.domain.SignUpResult
 import com.huly.feature.islamic.AdhanScheduler
+import com.huly.feature.productivity.ReminderScheduler
 import com.huly.feature.profile.AccountUi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -84,8 +85,11 @@ class AccountViewModel @Inject constructor(
 
     fun restore() = act {
         val result = accounts.restore()
-        // Restored worship settings may have different reminders.
-        if (result == BackupResult.Done) AdhanScheduler.schedule(context)
+        // Restored settings and tasks may have different reminders.
+        if (result == BackupResult.Done) {
+            AdhanScheduler.schedule(context)
+            ReminderScheduler.refresh(context)
+        }
         report(result, "Data sudah dipulihkan")
     }
 

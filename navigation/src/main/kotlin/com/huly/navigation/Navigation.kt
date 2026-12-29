@@ -44,6 +44,9 @@ object Routes {
     const val ISLAMIC = "modules/islamic?tab={tab}"
     const val SURAH = "modules/islamic/surah/{number}?ayah={ayah}"
 
+    const val PRODUCTIVITY = "modules/productivity"
+    const val TASK = "modules/productivity/task?id={id}&day={day}"
+    fun task(id: Long, day: Long) = "modules/productivity/task?id=$id&day=$day"
     const val HEALTH = "modules/health"
     const val WORKOUT = "modules/health/workout"
     const val FINANCE = "modules/finance"

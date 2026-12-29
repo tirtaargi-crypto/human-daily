@@ -1,6 +1,6 @@
 # huly — human daily
 
-Aplikasi Android native. Status: **Fase 4 (Kesehatan) dan akun Supabase**.
+Aplikasi Android native. Status: **Fase 5 (Produktivitas)**, ilustrasi latihan, dan update dari dalam aplikasi.
 
 ## Membangun
 
@@ -26,8 +26,8 @@ Prasyarat: JDK 21, Android SDK 36.
 
 `feature/islamic` berisi Quran, salat, kiblat, doa, dan tasbih. `feature/finance` berisi transaksi,
 anggaran, tabungan, dan grafik. `feature/health` berisi program latihan, pustaka gerakan, timer,
-air minum, dan jurnal tidur. Modul `productivity`, `learning`, `growth`, dan `utilities`
-ditambahkan pada fasenya masing-masing.
+air minum, dan jurnal tidur. Modul `learning`, `growth`, dan `utilities`
+ditambahkan pada fasenya masing-masing. `feature/productivity` berisi kalender, tugas, dan pengingat.
 
 ## Roadmap
 
@@ -35,7 +35,7 @@ ditambahkan pada fasenya masing-masing.
 - [x] 2. Islamic Center (belum diverifikasi di perangkat; Asmaul Husna belum ada)
 - [x] 3. Finance (belum diverifikasi di perangkat)
 - [x] 4. Health (belum diverifikasi di perangkat)
-- [ ] 5. Productivity
+- [x] 5. Productivity (belum diverifikasi di perangkat)
 - [ ] 6. Learning & Self Growth
 - [ ] 7. Integration (Home widget, Insights, Profile, Settings, bahasa)
 - [ ] 8. Quality Assurance
@@ -105,3 +105,47 @@ create table public.backups (
 ## Lisensi font
 
 Inter, SIL Open Font License 1.1 (https://github.com/rsms/inter).
+
+## Produktivitas
+
+- Tugas bisa punya tanggal, jam, prioritas, pengulangan (harian, mingguan, bulanan), subtugas, dan
+  pengingat. Tugas tanggal 31 jatuh di hari terakhir pada bulan yang lebih pendek.
+- Pengingat memakai satu alarm untuk pengingat berikutnya. Tanpa izin alarm tepat waktu, notifikasi
+  bisa terlambat beberapa menit.
+- Cadangan versi 2 ikut menyimpan tugas. Memulihkan cadangan lama tidak menghapus tugas di HP.
+
+## Ilustrasi latihan
+
+Gambar gerak dibuat di aplikasi (`core/Illustrations.kt`), tanpa file gambar atau video. Belum
+ditinjau pelatih.
+
+## Rilis dan update dari aplikasi
+
+Aplikasi rilis memeriksa GitHub Release terbaru saat dibuka, menampilkan daftar perubahan, lalu
+mengunduh dan memasang APK setelah pengguna menekan tombol. Android tetap meminta konfirmasi
+pemasangan. Alamat GitHub tidak ditampilkan di aplikasi.
+
+**Sekali saja**, setelah kode di-push: buat kunci tanda tangan, simpan sebagai secret, dan jalankan
+rilis pertama. Di Termux:
+
+```bash
+cd ~/huly && bash scripts/setup-signing.sh
+```
+
+Cadangkan folder `~/huly-keys`. Kunci yang hilang berarti aplikasi terpasang tidak bisa di-update.
+
+**Setiap rilis:**
+
+1. Ubah `appVersion` di `app/build.gradle.kts` (mis. `0.5.1`).
+2. Tambahkan bagian `## 0.5.1` di `CHANGELOG.md`; baris berawalan `-` tampil di popup.
+3. Push ke `main`. Workflow membuat tag `v0.5.1`, APK bertanda tangan, dan Release-nya.
+
+APK debug dari Actions tidak bisa di-update dari aplikasi karena kuncinya berbeda setiap build.
+Berpindah dari APK debug ke APK rilis perlu uninstall sekali (cadangkan data dulu).
+
+Repo ini publik, jadi siapa pun bisa mengunduh APK rilisnya.
+
+## Kontak developer
+
+danrey: TikTok `dnreywn_`, Instagram `devreyw_`. Ikon dari Simple Icons (CC0); merek milik
+pemiliknya masing-masing.

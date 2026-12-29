@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -97,6 +98,7 @@ fun SessionScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: 
                     item.exercise.name, color = c.textPrimary,
                     style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center,
                 )
+                ExerciseFigure(item.exercise.id, c.background, Modifier.fillMaxWidth().height(200.dp))
                 if (state.resting) {
                     Text("Istirahat", color = c.textSecondary, style = MaterialTheme.typography.titleMedium)
                     Text("${state.seconds}", color = c.accent, style = MaterialTheme.typography.displayLarge)

@@ -180,7 +180,7 @@ class AccountRepositoryImpl @Inject constructor(
         if (snapshot.version > SNAPSHOT_VERSION) {
             return@guarded BackupResult.Failed("Perbarui aplikasi untuk membuka cadangan ini")
         }
-        dao.replace(snapshot.tables)
+        dao.replace(snapshot.tables, withTasks = snapshot.version >= 2)
         islamic.update { snapshot.islamic.toSettings() }
         health.update { snapshot.health.toSettings() }
         preferences.setName(snapshot.name)

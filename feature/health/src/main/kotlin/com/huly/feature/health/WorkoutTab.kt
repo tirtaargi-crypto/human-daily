@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,7 +68,7 @@ internal fun WorkoutTab(state: HealthState, settings: HealthSettings, viewModel:
             Text("Sekitar ${plan.minutes} menit", color = c.textSecondary, style = MaterialTheme.typography.bodyMedium)
             plan.advice?.let { Text(it, color = c.textPrimary, style = MaterialTheme.typography.bodyMedium) }
             plan.items.forEach { item ->
-                Line(item.exercise.name, target(item)) { opened = item.exercise.id }
+                Line(item.exercise.id, item.exercise.name, target(item)) { opened = item.exercise.id }
             }
             HulyButton("Mulai latihan", onStart, Modifier.fillMaxWidth())
             TextButton({ editing = true }) { Text("Ubah profil latihan") }
@@ -82,7 +83,7 @@ internal fun WorkoutTab(state: HealthState, settings: HealthSettings, viewModel:
             SectionHeader("Pustaka gerakan")
             Chips(listOf("Semua") + Pattern.entries.map { it.label }, { it == filter }) { filter = it }
             EXERCISES.filter { filter == 0 || it.pattern == Pattern.entries[filter - 1] }.forEach {
-                Line(it.name, it.level.label) { opened = it.id }
+                Line(it.id, it.name, it.level.label) { opened = it.id }
             }
         }
     }
@@ -93,10 +94,15 @@ internal fun WorkoutTab(state: HealthState, settings: HealthSettings, viewModel:
 }
 
 @Composable
-private fun Line(title: String, value: String, onClick: () -> Unit) {
+private fun Line(id: String, title: String, value: String, onClick: () -> Unit) {
     val c = Huly.colors
     Column(Modifier.fillMaxWidth().clickable(onClickLabel = "Lihat panduan", onClick = onClick)) {
-        Row(Modifier.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.heightIn(min = 64.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ExerciseFigure(id, c.background, Modifier.size(52.dp), animate = false)
             Text(title, Modifier.weight(1f), color = c.textPrimary, style = MaterialTheme.typography.bodyLarge)
             Text(value, color = c.textSecondary, style = MaterialTheme.typography.titleSmall)
         }

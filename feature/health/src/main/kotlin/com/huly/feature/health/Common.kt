@@ -1,11 +1,14 @@
 package com.huly.feature.health
 
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -44,6 +47,7 @@ internal fun ExerciseDialog(exercise: Exercise, profile: HealthProfile, onDismis
                     "${exercise.pattern.label}, ${exercise.level.label}",
                     color = c.textSecondary, style = MaterialTheme.typography.labelMedium,
                 )
+                ExerciseFigure(exercise.id, AlertDialogDefaults.containerColor, Modifier.fillMaxWidth().height(200.dp))
                 exercise.steps.forEachIndexed { index, step -> Text("${index + 1}. $step") }
                 Text(exercise.caution, color = c.warning)
                 if (others.isNotEmpty()) {
