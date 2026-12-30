@@ -10,6 +10,8 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.huly.core.decodeLayout
+import com.huly.core.decodeModules
 import com.huly.domain.Account
 import com.huly.domain.AccountRepository
 import com.huly.domain.BackupResult
@@ -35,8 +37,8 @@ import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -133,8 +135,10 @@ class AccountRepositoryImpl @Inject constructor(
         if (remote != null && remote.revision != store.revision && !overwrite) {
             return@guarded BackupResult.Conflict(remote.info)
         }
+        val current = preferences.preferences.first()
         val snapshot = Snapshot(
-            name = preferences.preferences.first().name,
+            name = current.name,
+            layout = current.toLayoutBackup(),
             tables = dao.read(),
             islamic = islamic.settings.value.toBackup(),
             health = health.settings.value.toBackup(),
@@ -188,6 +192,10 @@ class AccountRepositoryImpl @Inject constructor(
         islamic.update { snapshot.islamic.toSettings() }
         health.update { snapshot.health.toSettings() }
         preferences.setName(snapshot.name)
+        snapshot.layout?.let { saved ->
+            preferences.updateHome { decodeLayout(saved.order, saved.hidden, saved.shortcuts) }
+            preferences.updateHiddenModules { decodeModules(saved.hiddenModules) }
+        }
         store.revision = remote.revision
         store.pendingUpload = null
         store.lastBackup = remote.info.updatedAt.toEpochMilli()

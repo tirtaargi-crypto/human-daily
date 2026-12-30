@@ -54,8 +54,16 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Real counts from stored records. */
-data class ProfileSummary(val bookmarks: Int, val surahsRead: Int, val tasbih: Int, val audioBytes: Long)
+/** Real counts from stored records. The last three cover the past seven days. */
+data class ProfileSummary(
+    val bookmarks: Int = 0,
+    val surahsRead: Int = 0,
+    val tasbih: Int = 0,
+    val audioBytes: Long = 0,
+    val tasksDone: Int = 0,
+    val habitTicks: Int = 0,
+    val focusMinutes: Int = 0,
+)
 
 @Composable
 fun ProfileScreen(
@@ -66,6 +74,10 @@ fun ProfileScreen(
     onPhoto: (String) -> Unit,
     onAppearance: () -> Unit,
     onPrayer: () -> Unit,
+    onHomeLayout: () -> Unit,
+    onModules: () -> Unit,
+    onNotifications: () -> Unit,
+    onPrivacy: () -> Unit,
     onClearAudio: () -> Unit,
     onAccount: () -> Unit,
     onAbout: () -> Unit,
@@ -130,20 +142,22 @@ fun ProfileScreen(
             )
         }
 
-        HulySurface(Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(vertical = 16.dp)) {
-                listOf(
-                    summary.surahsRead to "Surah dibaca",
-                    summary.bookmarks to "Ayat ditandai",
-                    summary.tasbih to "Dzikir",
-                ).forEach { (count, label) ->
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("$count", color = c.textPrimary, style = MaterialTheme.typography.titleLarge)
-                        Text(label, color = c.textSecondary, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-                    }
-                }
-            }
-        }
+        SectionHeader("7 hari terakhir")
+        Counts(
+            listOf(
+                summary.tasksDone to "Tugas selesai",
+                summary.habitTicks to "Kebiasaan",
+                summary.focusMinutes to "Menit fokus",
+            ),
+        )
+        SectionHeader("Ibadah")
+        Counts(
+            listOf(
+                summary.surahsRead to "Surah dibaca",
+                summary.bookmarks to "Ayat ditandai",
+                summary.tasbih to "Dzikir",
+            ),
+        )
 
         SectionHeader("Preferensi")
         SettingsGroup {
@@ -154,6 +168,13 @@ fun ProfileScreen(
                 ThemeMode.SYSTEM -> "Ikuti sistem"
             }
             SettingsRow(R.drawable.ic_palette, "Tampilan", value = "$style · $mode", onClick = onAppearance)
+            GroupDivider()
+            GroupDivider()
+            SettingsRow(R.drawable.ic_home, "Susunan Home", value = "Bagian, urutan, pintasan", onClick = onHomeLayout)
+            GroupDivider()
+            SettingsRow(R.drawable.ic_modules, "Modul", value = "Pilih yang ditampilkan", onClick = onModules)
+            GroupDivider()
+            SettingsRow(R.drawable.ic_bell, "Notifikasi", onClick = onNotifications)
             GroupDivider()
             SettingsRow(R.drawable.ic_prayer, "Salat dan adzan", value = "Lokasi, metode, pengingat", onClick = onPrayer)
         }
@@ -169,6 +190,8 @@ fun ProfileScreen(
                 R.drawable.ic_storage, "Audio offline", value = size,
                 onClick = if (summary.audioBytes > 0) ({ clearing = true }) else null,
             )
+            GroupDivider()
+            SettingsRow(R.drawable.ic_info, "Privasi", value = "Apa yang disimpan", onClick = onPrivacy)
         }
 
         SectionHeader("Aplikasi")
@@ -199,5 +222,20 @@ fun ProfileScreen(
             confirmButton = { TextButton({ onClearAudio(); clearing = false }) { Text("Hapus") } },
             dismissButton = { TextButton({ clearing = false }) { Text("Batal") } },
         )
+    }
+}
+
+@Composable
+private fun Counts(items: List<Pair<Int, String>>) {
+    val c = Huly.colors
+    HulySurface(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(vertical = 16.dp)) {
+            items.forEach { (count, label) ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("$count", color = c.textPrimary, style = MaterialTheme.typography.titleLarge)
+                    Text(label, color = c.textSecondary, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                }
+            }
+        }
     }
 }

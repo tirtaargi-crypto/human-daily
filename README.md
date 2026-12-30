@@ -1,6 +1,6 @@
 # huly — human daily
 
-Aplikasi Android native. Status: **Fase 6 (Belajar dan Pengembangan Diri)**, versi 0.6.0.
+Aplikasi Android native. Status: **Fase 7 (Integrasi)**, versi 0.7.0.
 
 ## Membangun
 
@@ -38,7 +38,7 @@ jurnal harian. Modul `utilities` belum ada.
 - [x] 4. Health (belum diverifikasi di perangkat)
 - [x] 5. Productivity (belum diverifikasi di perangkat)
 - [x] 6. Learning & Self Growth (belum diverifikasi di perangkat)
-- [ ] 7. Integration (Home widget, Insights, Profile, Settings, bahasa)
+- [x] 7. Integration (Home, Insights, Profile, Settings; pilihan bahasa belum ada)
 - [ ] 8. Quality Assurance
 
 ## Sumber konten
@@ -117,6 +117,15 @@ Inter, SIL Open Font License 1.1 (https://github.com/rsms/inter).
 - Cadangan versi 2 menambah tugas, versi 3 menambah data Fase 6. Memulihkan cadangan lama tidak
   menghapus data baru yang ada di HP.
 
+## Integrasi
+
+- Home dirangkai dari data semua modul. Bagiannya bisa disembunyikan dan diurutkan, dengan paling
+  banyak empat pintasan.
+- Insights memakai jendela berjalan (hari ini, 7 hari, 30 hari) dan membandingkannya dengan jendela
+  sebelumnya. Modul yang belum pernah diisi tidak ditampilkan.
+- Modul bisa disembunyikan dari Modules, Home, dan Insights; datanya tetap tersimpan.
+- Susunan Home dan modul tersembunyi ikut cadangan.
+
 ## Belajar
 
 - Catatan tersimpan otomatis saat layar ditutup atau aplikasi ke latar belakang. Catatan yang
@@ -140,7 +149,7 @@ ditinjau pelatih.
 
 ## Rilis dan update dari aplikasi
 
-Aplikasi rilis memeriksa GitHub Release terbaru saat dibuka, menampilkan daftar perubahan, lalu
+Aplikasi rilis memeriksa GitHub Release terbaru saat dibuka (dan saat dibuka kembali, paling sering sejam sekali), menampilkan daftar perubahan, lalu
 mengunduh dan memasang APK setelah pengguna menekan tombol. Android tetap meminta konfirmasi
 pemasangan. Alamat GitHub tidak ditampilkan di aplikasi.
 

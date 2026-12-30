@@ -2,6 +2,14 @@
 
 Setiap versi punya satu bagian. Baris yang diawali "-" tampil di popup update di aplikasi.
 
+## 0.7.0
+
+- Home baru: tugas, kebiasaan, keuangan, air minum, dan fokus hari ini dalam satu layar
+- Atur Home sendiri: sembunyikan, urutkan, dan pilih pintasan
+- Insights: ringkasan harian, mingguan, bulanan, dan grafik tren
+- Sembunyikan modul yang tidak dipakai
+- Halaman pengaturan notifikasi dan privasi
+
 ## 0.6.0
 
 - Catatan dengan label, sematan, dan pencarian

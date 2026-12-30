@@ -28,12 +28,13 @@ fun LearningScreen(
     onBack: () -> Unit,
     onNote: (Long) -> Unit,
     onDeck: (Long) -> Unit,
+    initialTab: Int = 0,
     modifier: Modifier = Modifier,
     viewModel: LearningViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(initialTab) }
 
     Column(modifier.fillMaxSize()) {
         ScreenHeader("Belajar", Modifier.padding(horizontal = 24.dp, vertical = 8.dp), onBack = onBack)

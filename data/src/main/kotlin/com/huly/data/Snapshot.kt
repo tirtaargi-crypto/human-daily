@@ -6,9 +6,11 @@ import com.huly.core.FitnessLevel
 import com.huly.core.HealthProfile
 import com.huly.core.Prayer
 import com.huly.core.PrayerMethod
+import com.huly.core.encodeNames
 import com.huly.domain.HealthSettings
 import com.huly.domain.IslamicSettings
 import com.huly.domain.Place
+import com.huly.domain.UserPreferences
 import kotlinx.serialization.Serializable
 
 /** 2 added tasks; 3 added notes, flashcards, focus sessions, habits and the journal. */
@@ -22,6 +24,21 @@ internal data class Snapshot(
     val tables: Tables = Tables(),
     val islamic: IslamicBackup = IslamicBackup(),
     val health: HealthBackup = HealthBackup(),
+    /** Null in backups made before Home could be arranged. */
+    val layout: LayoutBackup? = null,
+)
+
+/** Home arrangement and hidden modules, as comma separated names. */
+@Serializable
+internal data class LayoutBackup(
+    val order: String,
+    val hidden: String,
+    val shortcuts: String,
+    val hiddenModules: String,
+)
+
+internal fun UserPreferences.toLayoutBackup() = LayoutBackup(
+    encodeNames(home.order), encodeNames(home.hidden), encodeNames(home.shortcuts), encodeNames(hiddenModules),
 )
 
 @Serializable

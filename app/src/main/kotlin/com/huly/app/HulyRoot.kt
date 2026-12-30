@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -17,6 +18,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.huly.core.AppModule
+import com.huly.core.HomeLayout
+import com.huly.core.Shortcut
 import com.huly.designsystem.Huly
 import com.huly.domain.UserPreferences
 import com.huly.feature.finance.FinanceScreen
@@ -26,6 +30,7 @@ import com.huly.feature.growth.GrowthScreen
 import com.huly.feature.growth.HabitScreen
 import com.huly.feature.health.HealthScreen
 import com.huly.feature.health.SessionScreen
+import com.huly.feature.home.HomeActions
 import com.huly.feature.home.HomeScreen
 import com.huly.feature.insights.InsightsScreen
 import com.huly.feature.islamic.IslamicScreen
@@ -44,11 +49,16 @@ import com.huly.feature.profile.AccountActions
 import com.huly.feature.profile.AccountScreen
 import com.huly.feature.profile.AppearanceScreen
 import com.huly.feature.profile.GalleryScreen
+import com.huly.feature.profile.HomeSettingsScreen
+import com.huly.feature.profile.ModuleSettingsScreen
+import com.huly.feature.profile.NotificationScreen
+import com.huly.feature.profile.PrivacyScreen
 import com.huly.feature.profile.ProfileScreen
 import com.huly.navigation.HulyBottomBar
 import com.huly.navigation.Routes
 import com.huly.navigation.TopLevel
 import com.huly.navigation.navigateTopLevel
+import java.time.LocalDate
 
 @Composable
 fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
@@ -66,6 +76,12 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
     val updateModel: UpdateViewModel = hiltViewModel()
     val update by updateModel.ui.collectAsStateWithLifecycle()
     UpdateDialog(update, updateModel::start, updateModel::later)
+    LifecycleResumeEffect(Unit) {
+        updateModel.resumed()
+        onPauseOrDispose {}
+    }
+    val homeModel: HomeViewModel = hiltViewModel()
+    val home by homeModel.ui.collectAsStateWithLifecycle()
     // Alarms are lost when an app is force stopped, so set them again on every start.
     val context = LocalContext.current
     LaunchedEffect(Unit) {
@@ -76,7 +92,45 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
     // Deep screens live under Modules so the bottom bar stays truthful.
     fun openModule(target: String) {
         navController.navigateTopLevel(TopLevel.MODULES.route)
+        // Start from the module list, so going back never lands on a screen left open earlier.
+        navController.popBackStack(TopLevel.MODULES.route, inclusive = false)
         navController.navigate(target) { launchSingleTop = true }
+    }
+
+    fun openFor(module: AppModule) = openModule(
+        when (module) {
+            AppModule.ISLAMIC -> Routes.islamic(0)
+            AppModule.FINANCE -> Routes.FINANCE
+            AppModule.HEALTH -> Routes.HEALTH
+            AppModule.PRODUCTIVITY -> Routes.PRODUCTIVITY
+            AppModule.LEARNING -> Routes.learning(0)
+            AppModule.GROWTH -> Routes.GROWTH
+        },
+    )
+
+    fun follow(shortcut: Shortcut) {
+        val today = LocalDate.now().toEpochDay()
+        when (shortcut) {
+            Shortcut.QURAN -> openFor(AppModule.ISLAMIC)
+            Shortcut.WORKOUT -> openFor(AppModule.HEALTH)
+            Shortcut.FOCUS -> openModule(Routes.learning(2))
+            Shortcut.TRANSACTION -> {
+                openFor(AppModule.FINANCE)
+                navController.navigate(Routes.transaction(0))
+            }
+            Shortcut.TASK -> {
+                openFor(AppModule.PRODUCTIVITY)
+                navController.navigate(Routes.task(0, today))
+            }
+            Shortcut.NOTE -> {
+                openFor(AppModule.LEARNING)
+                navController.navigate(Routes.note(0))
+            }
+            Shortcut.JOURNAL -> {
+                openFor(AppModule.GROWTH)
+                navController.navigate(Routes.entry(today))
+            }
+        }
     }
 
     Scaffold(
@@ -103,13 +157,20 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                         name = preferences.name,
                         islamic = islamic,
                         lastRead = lastRead,
-                        onPrayer = { openModule(Routes.islamic(1)) },
-                        onQuran = { openModule(Routes.islamic(0)) },
-                        onContinue = { openModule(Routes.surah(it.surah, it.ayah)) },
-                        onRecord = {
-                            openModule(Routes.FINANCE)
-                            navController.navigate(Routes.transaction(0))
-                        },
+                        layout = preferences.home,
+                        hiddenModules = preferences.hiddenModules,
+                        ui = home,
+                        actions = HomeActions(
+                            customize = { navController.navigate(Routes.HOME_LAYOUT) { launchSingleTop = true } },
+                            prayer = { openModule(Routes.islamic(1)) },
+                            quran = { openModule(Routes.islamic(0)) },
+                            continueReading = { openModule(Routes.surah(it.surah, it.ayah)) },
+                            shortcut = { follow(it) },
+                            open = { openFor(it) },
+                            taskDone = homeModel::setTaskDone,
+                            habitDone = homeModel::setHabitDone,
+                            addWater = { homeModel.addWater() },
+                        ),
                     )
                 }
                 composable(TopLevel.MODULES.route) {
@@ -118,12 +179,17 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                         onFinance = { navController.navigate(Routes.FINANCE) },
                         onHealth = { navController.navigate(Routes.HEALTH) },
                         onProductivity = { navController.navigate(Routes.PRODUCTIVITY) },
-                        onLearning = { navController.navigate(Routes.LEARNING) },
+                        onLearning = { navController.navigate(Routes.learning(0)) },
                         onGrowth = { navController.navigate(Routes.GROWTH) },
+                        hidden = preferences.hiddenModules,
                     )
                 }
-                composable(Routes.LEARNING) {
+                composable(
+                    Routes.LEARNING,
+                    arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 }),
+                ) { backStack ->
                     LearningScreen(
+                        initialTab = backStack.arguments?.getInt("tab") ?: 0,
                         onBack = { navController.popBackStack() },
                         onNote = { navController.navigate(Routes.note(it)) { launchSingleTop = true } },
                         onDeck = { navController.navigate(Routes.deck(it)) { launchSingleTop = true } },
@@ -216,7 +282,7 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                 ) {
                     ReaderScreen(onBack = { navController.popBackStack() })
                 }
-                composable(TopLevel.INSIGHTS.route) { InsightsScreen() }
+                composable(TopLevel.INSIGHTS.route) { InsightsScreen(preferences.hiddenModules) }
                 composable(TopLevel.PROFILE.route) {
                     LaunchedEffect(Unit) { viewModel.refreshStorage() }
                     ProfileScreen(
@@ -227,6 +293,10 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                         onPhoto = { viewModel.setPhoto(it) },
                         onAppearance = { navController.navigate(Routes.APPEARANCE) },
                         onPrayer = { openModule(Routes.islamic(1)) },
+                        onHomeLayout = { navController.navigate(Routes.HOME_LAYOUT) },
+                        onModules = { navController.navigate(Routes.MODULE_SETTINGS) },
+                        onNotifications = { navController.navigate(Routes.NOTIFICATIONS) },
+                        onPrivacy = { navController.navigate(Routes.PRIVACY) },
                         onClearAudio = { viewModel.clearAudio() },
                         onAccount = { navController.navigate(Routes.ACCOUNT) },
                         onAbout = { navController.navigate(Routes.ABOUT) },
@@ -235,6 +305,26 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                         } else null,
                     )
                 }
+                composable(Routes.HOME_LAYOUT) {
+                    HomeSettingsScreen(
+                        layout = preferences.home,
+                        hiddenModules = preferences.hiddenModules,
+                        onShown = { section, shown -> viewModel.updateHome { it.setShown(section, shown) } },
+                        onMove = { section, by -> viewModel.updateHome { it.move(section, by) } },
+                        onShortcut = { shortcut -> viewModel.updateHome { it.toggle(shortcut) } },
+                        onReset = { viewModel.updateHome { HomeLayout() } },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(Routes.MODULE_SETTINGS) {
+                    ModuleSettingsScreen(
+                        hidden = preferences.hiddenModules,
+                        onShown = { module, shown -> viewModel.setModuleShown(module, shown) },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(Routes.NOTIFICATIONS) { NotificationScreen(onBack = { navController.popBackStack() }) }
+                composable(Routes.PRIVACY) { PrivacyScreen(onBack = { navController.popBackStack() }) }
                 composable(Routes.APPEARANCE) {
                     AppearanceScreen(
                         style = preferences.style,

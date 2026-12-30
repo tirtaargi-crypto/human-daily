@@ -38,6 +38,9 @@ import kotlinx.coroutines.launch
 
 private const val SNOOZE = 24 * 60 * 60 * 1000L
 
+/** How often returning to the app looks for a release again. */
+private const val RECHECK = 60 * 60 * 1000L
+
 data class UpdateUi(
     val update: AppUpdate? = null,
     val visible: Boolean = false,
@@ -60,6 +63,7 @@ class UpdateViewModel @Inject constructor(
     private val state = MutableStateFlow(UpdateUi())
     val ui = state.asStateFlow()
     private var download: Job? = null
+    private var checkedAt = 0L
 
     init {
         // A debug build is signed differently, so a release could not be installed over it.
@@ -68,6 +72,7 @@ class UpdateViewModel @Inject constructor(
 
     fun check(manual: Boolean) {
         if (state.value.checking || download?.isActive == true) return
+        checkedAt = System.currentTimeMillis()
         state.update { it.copy(checking = true, message = null) }
         viewModelScope.launch {
             when (val result = repository.check(BuildConfig.VERSION_NAME)) {
@@ -83,6 +88,13 @@ class UpdateViewModel @Inject constructor(
                     UpdateUi(message = if (manual) "Tidak bisa memeriksa. Periksa koneksi Anda." else null)
             }
         }
+    }
+
+    /** The app may stay in memory for days, so look again when the user comes back to it. */
+    fun resumed() {
+        val now = state.value
+        if (BuildConfig.DEBUG || now.visible || now.file != null) return
+        if (System.currentTimeMillis() - checkedAt >= RECHECK) check(manual = false)
     }
 
     fun start() {

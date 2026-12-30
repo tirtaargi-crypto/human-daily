@@ -10,8 +10,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.huly.designsystem.Huly
+import com.huly.core.AppModule
+import com.huly.designsystem.EmptyState
 import com.huly.designsystem.GroupDivider
+import com.huly.designsystem.Huly
 import com.huly.designsystem.HulyListItem
 import com.huly.designsystem.R
 import com.huly.designsystem.ScreenHeader
@@ -30,6 +32,7 @@ fun ModulesScreen(
     onProductivity: () -> Unit,
     onLearning: () -> Unit,
     onGrowth: () -> Unit,
+    hidden: Set<AppModule>,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -37,20 +40,24 @@ fun ModulesScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ScreenHeader("Modules")
-        SettingsGroup {
-            SettingsRow(R.drawable.ic_prayer, "Islamic Center", value = "Quran, salat, doa", onClick = onIslamic)
-            GroupDivider()
-            SettingsRow(R.drawable.ic_wallet, "Keuangan", value = "Transaksi, anggaran, tabungan", onClick = onFinance)
-            GroupDivider()
-            SettingsRow(R.drawable.ic_health, "Kesehatan", value = "Latihan, air minum, tidur", onClick = onHealth)
-            GroupDivider()
-            SettingsRow(
-                R.drawable.ic_calendar, "Produktivitas", value = "Kalender, tugas, pengingat", onClick = onProductivity,
-            )
-            GroupDivider()
-            SettingsRow(R.drawable.ic_book, "Belajar", value = "Catatan, flashcard, fokus", onClick = onLearning)
-            GroupDivider()
-            SettingsRow(R.drawable.ic_growth, "Pengembangan Diri", value = "Kebiasaan, jurnal", onClick = onGrowth)
+        val shown = AppModule.entries.filter { it !in hidden }
+        if (shown.isEmpty()) {
+            EmptyState("Semua modul disembunyikan", hint = "Nyalakan lagi di Profile, bagian Modul")
+        } else {
+            SettingsGroup {
+                shown.forEachIndexed { index, module ->
+                    if (index > 0) GroupDivider()
+                    val (icon, open) = when (module) {
+                        AppModule.ISLAMIC -> R.drawable.ic_prayer to onIslamic
+                        AppModule.FINANCE -> R.drawable.ic_wallet to onFinance
+                        AppModule.HEALTH -> R.drawable.ic_health to onHealth
+                        AppModule.PRODUCTIVITY -> R.drawable.ic_calendar to onProductivity
+                        AppModule.LEARNING -> R.drawable.ic_book to onLearning
+                        AppModule.GROWTH -> R.drawable.ic_growth to onGrowth
+                    }
+                    SettingsRow(icon, module.label, value = module.detail, onClick = open)
+                }
+            }
         }
         SectionHeader("Segera")
         Column {

@@ -12,6 +12,9 @@ android {
 }
 kotlin { jvmToolchain(21) }
 dependencies {
+    implementation(project(":core"))
     implementation(project(":designsystem"))
+    implementation(libs.androidx.core)
     implementation(libs.androidx.activity)
+    implementation(libs.lifecycle.compose)
 }
