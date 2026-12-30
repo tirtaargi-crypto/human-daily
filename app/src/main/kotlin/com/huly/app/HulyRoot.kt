@@ -21,12 +21,20 @@ import com.huly.designsystem.Huly
 import com.huly.domain.UserPreferences
 import com.huly.feature.finance.FinanceScreen
 import com.huly.feature.finance.TransactionScreen
+import com.huly.feature.growth.EntryScreen
+import com.huly.feature.growth.GrowthScreen
+import com.huly.feature.growth.HabitScreen
 import com.huly.feature.health.HealthScreen
 import com.huly.feature.health.SessionScreen
 import com.huly.feature.home.HomeScreen
 import com.huly.feature.insights.InsightsScreen
 import com.huly.feature.islamic.IslamicScreen
 import com.huly.feature.islamic.ReaderScreen
+import com.huly.feature.learning.DeckScreen
+import com.huly.feature.learning.LearningScreen
+import com.huly.feature.learning.NoteScreen
+import com.huly.feature.learning.PomodoroAlarm
+import com.huly.feature.learning.StudyScreen
 import com.huly.feature.modules.ModulesScreen
 import com.huly.feature.productivity.ProductivityScreen
 import com.huly.feature.productivity.ReminderScheduler
@@ -60,7 +68,10 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
     UpdateDialog(update, updateModel::start, updateModel::later)
     // Alarms are lost when an app is force stopped, so set them again on every start.
     val context = LocalContext.current
-    LaunchedEffect(Unit) { ReminderScheduler.refresh(context) }
+    LaunchedEffect(Unit) {
+        ReminderScheduler.refresh(context)
+        PomodoroAlarm.refresh(context)
+    }
 
     // Deep screens live under Modules so the bottom bar stays truthful.
     fun openModule(target: String) {
@@ -71,8 +82,11 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
     Scaffold(
         containerColor = Huly.colors.background,
         bottomBar = {
-            // The reader, the entry forms and a running workout are distraction free.
-            val focused = route in listOf(Routes.SURAH, Routes.TRANSACTION, Routes.WORKOUT, Routes.TASK)
+            // The reader, writing screens, study sessions and a running workout are distraction free.
+            val focused = route in listOf(
+                Routes.SURAH, Routes.TRANSACTION, Routes.WORKOUT, Routes.TASK,
+                Routes.NOTE, Routes.STUDY, Routes.HABIT, Routes.ENTRY,
+            )
             if (!focused) {
                 HulyBottomBar(current) {
                     // Tapping the active tab returns to its root.
@@ -104,7 +118,48 @@ fun HulyRoot(preferences: UserPreferences, viewModel: MainViewModel) {
                         onFinance = { navController.navigate(Routes.FINANCE) },
                         onHealth = { navController.navigate(Routes.HEALTH) },
                         onProductivity = { navController.navigate(Routes.PRODUCTIVITY) },
+                        onLearning = { navController.navigate(Routes.LEARNING) },
+                        onGrowth = { navController.navigate(Routes.GROWTH) },
                     )
+                }
+                composable(Routes.LEARNING) {
+                    LearningScreen(
+                        onBack = { navController.popBackStack() },
+                        onNote = { navController.navigate(Routes.note(it)) { launchSingleTop = true } },
+                        onDeck = { navController.navigate(Routes.deck(it)) { launchSingleTop = true } },
+                    )
+                }
+                composable(
+                    Routes.NOTE,
+                    arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }),
+                ) {
+                    NoteScreen(onBack = { navController.popBackStack(Routes.NOTE, inclusive = true) })
+                }
+                composable(Routes.DECK, arguments = listOf(navArgument("deck") { type = NavType.LongType })) { entry ->
+                    val deck = entry.arguments?.getLong("deck") ?: 0L
+                    DeckScreen(
+                        onBack = { navController.popBackStack(Routes.DECK, inclusive = true) },
+                        onStudy = { navController.navigate(Routes.study(deck)) { launchSingleTop = true } },
+                    )
+                }
+                composable(Routes.STUDY, arguments = listOf(navArgument("deck") { type = NavType.LongType })) {
+                    StudyScreen(onBack = { navController.popBackStack(Routes.STUDY, inclusive = true) })
+                }
+                composable(Routes.GROWTH) {
+                    GrowthScreen(
+                        onBack = { navController.popBackStack() },
+                        onHabit = { navController.navigate(Routes.habit(it)) { launchSingleTop = true } },
+                        onEntry = { navController.navigate(Routes.entry(it)) { launchSingleTop = true } },
+                    )
+                }
+                composable(
+                    Routes.HABIT,
+                    arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = 0L }),
+                ) {
+                    HabitScreen(onBack = { navController.popBackStack(Routes.HABIT, inclusive = true) })
+                }
+                composable(Routes.ENTRY, arguments = listOf(navArgument("day") { type = NavType.LongType })) {
+                    EntryScreen(onBack = { navController.popBackStack(Routes.ENTRY, inclusive = true) })
                 }
                 composable(Routes.PRODUCTIVITY) {
                     ProductivityScreen(

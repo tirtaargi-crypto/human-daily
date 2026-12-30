@@ -21,6 +21,13 @@ data class Tables(
     val tasks: List<TaskEntity> = emptyList(),
     val subtasks: List<SubtaskEntity> = emptyList(),
     val taskDone: List<TaskDoneEntity> = emptyList(),
+    val notes: List<NoteEntity> = emptyList(),
+    val decks: List<DeckEntity> = emptyList(),
+    val cards: List<CardEntity> = emptyList(),
+    val focusSessions: List<FocusSessionEntity> = emptyList(),
+    val habits: List<HabitEntity> = emptyList(),
+    val habitChecks: List<HabitCheckEntity> = emptyList(),
+    val journal: List<JournalEntity> = emptyList(),
 )
 
 @Dao
@@ -37,6 +44,13 @@ interface BackupDao {
     @Query("SELECT * FROM tasks") suspend fun tasks(): List<TaskEntity>
     @Query("SELECT * FROM subtasks") suspend fun subtasks(): List<SubtaskEntity>
     @Query("SELECT * FROM task_done") suspend fun taskDone(): List<TaskDoneEntity>
+    @Query("SELECT * FROM notes") suspend fun notes(): List<NoteEntity>
+    @Query("SELECT * FROM decks") suspend fun decks(): List<DeckEntity>
+    @Query("SELECT * FROM cards") suspend fun cards(): List<CardEntity>
+    @Query("SELECT * FROM focus_sessions") suspend fun focusSessions(): List<FocusSessionEntity>
+    @Query("SELECT * FROM habits") suspend fun habits(): List<HabitEntity>
+    @Query("SELECT * FROM habit_checks") suspend fun habitChecks(): List<HabitCheckEntity>
+    @Query("SELECT * FROM journal") suspend fun journal(): List<JournalEntity>
 
     @Query("DELETE FROM bookmarks") suspend fun clearBookmarks()
     @Query("DELETE FROM reading") suspend fun clearReading()
@@ -50,6 +64,13 @@ interface BackupDao {
     @Query("DELETE FROM tasks") suspend fun clearTasks()
     @Query("DELETE FROM subtasks") suspend fun clearSubtasks()
     @Query("DELETE FROM task_done") suspend fun clearTaskDone()
+    @Query("DELETE FROM notes") suspend fun clearNotes()
+    @Query("DELETE FROM decks") suspend fun clearDecks()
+    @Query("DELETE FROM cards") suspend fun clearCards()
+    @Query("DELETE FROM focus_sessions") suspend fun clearFocusSessions()
+    @Query("DELETE FROM habits") suspend fun clearHabits()
+    @Query("DELETE FROM habit_checks") suspend fun clearHabitChecks()
+    @Query("DELETE FROM journal") suspend fun clearJournal()
 
     @Insert suspend fun insertBookmarks(rows: List<BookmarkEntity>)
     @Insert suspend fun insertReading(rows: List<ReadingEntity>)
@@ -63,16 +84,27 @@ interface BackupDao {
     @Insert suspend fun insertTasks(rows: List<TaskEntity>)
     @Insert suspend fun insertSubtasks(rows: List<SubtaskEntity>)
     @Insert suspend fun insertTaskDone(rows: List<TaskDoneEntity>)
+    @Insert suspend fun insertNotes(rows: List<NoteEntity>)
+    @Insert suspend fun insertDecks(rows: List<DeckEntity>)
+    @Insert suspend fun insertCards(rows: List<CardEntity>)
+    @Insert suspend fun insertFocusSessions(rows: List<FocusSessionEntity>)
+    @Insert suspend fun insertHabits(rows: List<HabitEntity>)
+    @Insert suspend fun insertHabitChecks(rows: List<HabitCheckEntity>)
+    @Insert suspend fun insertJournal(rows: List<JournalEntity>)
 
     @Transaction
     suspend fun read(): Tables = Tables(
         bookmarks(), reading(), transactions(), budgets(), goals(), deposits(), workouts(), water(), sleep(),
         tasks(), subtasks(), taskDone(),
+        notes(), decks(), cards(), focusSessions(), habits(), habitChecks(), journal(),
     )
 
-    /** All or nothing: a bad backup leaves the data on the phone untouched. */
+    /**
+     * All or nothing: a bad backup leaves the data on the phone untouched. A backup made before a
+     * feature existed (see [SNAPSHOT_VERSION]) must not wipe what the phone has for that feature.
+     */
     @Transaction
-    suspend fun replace(tables: Tables, withTasks: Boolean) {
+    suspend fun replace(tables: Tables, version: Int) {
         clearBookmarks()
         clearReading()
         clearTransactions()
@@ -91,13 +123,29 @@ interface BackupDao {
         insertWorkouts(tables.workouts)
         insertWater(tables.water)
         insertSleep(tables.sleep)
-        // A backup made before tasks existed must not wipe the ones on the phone.
-        if (!withTasks) return
-        clearTasks()
-        clearSubtasks()
-        clearTaskDone()
-        insertTasks(tables.tasks)
-        insertSubtasks(tables.subtasks)
-        insertTaskDone(tables.taskDone)
+        if (version >= 2) {
+            clearTasks()
+            clearSubtasks()
+            clearTaskDone()
+            insertTasks(tables.tasks)
+            insertSubtasks(tables.subtasks)
+            insertTaskDone(tables.taskDone)
+        }
+        if (version >= 3) {
+            clearNotes()
+            clearDecks()
+            clearCards()
+            clearFocusSessions()
+            clearHabits()
+            clearHabitChecks()
+            clearJournal()
+            insertNotes(tables.notes)
+            insertDecks(tables.decks)
+            insertCards(tables.cards)
+            insertFocusSessions(tables.focusSessions)
+            insertHabits(tables.habits)
+            insertHabitChecks(tables.habitChecks)
+            insertJournal(tables.journal)
+        }
     }
 }

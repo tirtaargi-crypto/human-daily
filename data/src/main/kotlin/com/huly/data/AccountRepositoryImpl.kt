@@ -160,6 +160,10 @@ class AccountRepositoryImpl @Inject constructor(
         }
         val written = reply.ok && (reply.json() as? JsonArray)?.isNotEmpty() == true
         if (!written) {
+            // The table refuses documents over its size limit (a check constraint, code 23514).
+            if (!reply.ok && (reply.json() as? JsonObject)?.text("code") == "23514") {
+                return@guarded BackupResult.Failed("Data terlalu besar untuk dicadangkan (batas 5 MB)")
+            }
             if (!reply.ok && reply.status != 409) throw ServerError(reply.status)
             remote = fetch(session, withData = false)
             return@guarded remote?.let { BackupResult.Conflict(it.info) }
@@ -180,7 +184,7 @@ class AccountRepositoryImpl @Inject constructor(
         if (snapshot.version > SNAPSHOT_VERSION) {
             return@guarded BackupResult.Failed("Perbarui aplikasi untuk membuka cadangan ini")
         }
-        dao.replace(snapshot.tables, withTasks = snapshot.version >= 2)
+        dao.replace(snapshot.tables, snapshot.version)
         islamic.update { snapshot.islamic.toSettings() }
         health.update { snapshot.health.toSettings() }
         preferences.setName(snapshot.name)

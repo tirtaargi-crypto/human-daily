@@ -74,8 +74,9 @@ fun AccountScreen(ui: AccountUi, actions: AccountActions, onBack: () -> Unit, mo
             Text(it, color = if (ui.failed) c.error else c.textPrimary, style = MaterialTheme.typography.bodyMedium)
         }
         Text(
-            "Yang dicadangkan: tugas, keuangan, kesehatan, ayat ditandai, riwayat baca, pengaturan ibadah, dan nama. " +
-                "Foto profil dan audio tidak ikut.",
+            "Yang dicadangkan: catatan, flashcard, sesi fokus, kebiasaan, jurnal, tugas, keuangan, kesehatan, " +
+                "ayat ditandai, riwayat baca, pengaturan ibadah, dan nama. Foto profil dan audio tidak ikut. " +
+                "Cadangan hanya bisa dibuka akunmu, tetapi tidak dienkripsi ujung ke ujung.",
             color = c.textSecondary, style = MaterialTheme.typography.bodySmall,
         )
     }

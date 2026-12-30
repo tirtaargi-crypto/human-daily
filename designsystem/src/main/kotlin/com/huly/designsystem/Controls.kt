@@ -44,6 +44,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -126,6 +127,8 @@ fun HulyTextField(
     leadingIcon: Int? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     secret: Boolean = false,
+    /** More than one makes a box for longer writing that grows with the text. */
+    lines: Int = 1,
 ) {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
@@ -141,8 +144,12 @@ fun HulyTextField(
             value = value,
             onValueChange = onValueChange,
             enabled = enabled,
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            singleLine = lines == 1,
+            minLines = lines,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = keyboardType,
+                capitalization = if (lines > 1) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+            ),
             visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
             interactionSource = source,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.textPrimary),
@@ -154,8 +161,8 @@ fun HulyTextField(
                         .heightIn(min = 52.dp)
                         .hulyDepth(controlShape, Depth.PRESSED, c.surface)
                         .border(if (focused) 2.dp else 1.dp, ring, controlShape)
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .padding(horizontal = 16.dp, vertical = if (lines > 1) 14.dp else 0.dp),
+                    verticalAlignment = if (lines > 1) Alignment.Top else Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (leadingIcon != null) {

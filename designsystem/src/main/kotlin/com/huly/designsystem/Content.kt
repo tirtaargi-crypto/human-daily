@@ -22,12 +22,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -260,5 +265,26 @@ fun PairedBarChart(values: List<Triple<String, Long, Long>>, description: String
                 Text(label, color = c.textSecondary, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
         }
+    }
+}
+
+/** A quiet text button that asks before it destroys something. */
+@Composable
+fun DeleteButton(label: String, question: String, onDelete: () -> Unit, detail: String? = null) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    TextButton({ asking = true }) { Text(label, color = Huly.colors.error) }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(question) },
+            text = detail?.let { { Text(it) } },
+            confirmButton = {
+                TextButton({
+                    asking = false
+                    onDelete()
+                }) { Text("Hapus") }
+            },
+            dismissButton = { TextButton({ asking = false }) { Text("Batal") } },
+        )
     }
 }

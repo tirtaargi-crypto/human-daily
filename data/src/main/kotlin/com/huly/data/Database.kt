@@ -47,8 +47,10 @@ interface QuranDao {
         TransactionEntity::class, BudgetEntity::class, GoalEntity::class, DepositEntity::class,
         WorkoutEntity::class, WaterEntity::class, SleepEntity::class,
         TaskEntity::class, SubtaskEntity::class, TaskDoneEntity::class,
+        NoteEntity::class, DeckEntity::class, CardEntity::class, FocusSessionEntity::class,
+        HabitEntity::class, HabitCheckEntity::class, JournalEntity::class,
     ],
-    version = 4,
+    version = 5,
 )
 abstract class HulyDatabase : RoomDatabase() {
     abstract fun quranDao(): QuranDao
@@ -56,4 +58,6 @@ abstract class HulyDatabase : RoomDatabase() {
     abstract fun healthDao(): HealthDao
     abstract fun backupDao(): BackupDao
     abstract fun taskDao(): TaskDao
+    abstract fun learningDao(): LearningDao
+    abstract fun growthDao(): GrowthDao
 }

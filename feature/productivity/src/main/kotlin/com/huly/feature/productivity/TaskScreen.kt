@@ -88,7 +88,7 @@ private fun Form(task: Task, viewModel: TaskEditViewModel) {
     )
     HulyTextField(
         task.note, { value -> viewModel.change { it.copy(note = value.take(1000)) } }, "Catatan",
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth(), lines = 3,
     )
 
     SectionHeader("Waktu")

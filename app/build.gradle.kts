@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.hilt)
 }
 // Releases are numbered from the version name: 1.2.3 becomes 10203.
-val appVersion = "0.5.0"
+val appVersion = "0.6.0"
 val appVersionCode = appVersion.split('.').fold(0) { total, part -> total * 100 + part.toInt() }
 
 // Only the release workflow has the signing key. It never lives in the repository.
@@ -56,6 +56,8 @@ dependencies {
     implementation(project(":feature:finance"))
     implementation(project(":feature:health"))
     implementation(project(":feature:productivity"))
+    implementation(project(":feature:learning"))
+    implementation(project(":feature:growth"))
     implementation(libs.androidx.core)
     implementation(libs.androidx.splash)
     implementation(libs.androidx.activity)

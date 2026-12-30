@@ -1,6 +1,6 @@
 # huly — human daily
 
-Aplikasi Android native. Status: **Fase 5 (Produktivitas)**, ilustrasi latihan, dan update dari dalam aplikasi.
+Aplikasi Android native. Status: **Fase 6 (Belajar dan Pengembangan Diri)**, versi 0.6.0.
 
 ## Membangun
 
@@ -26,8 +26,9 @@ Prasyarat: JDK 21, Android SDK 36.
 
 `feature/islamic` berisi Quran, salat, kiblat, doa, dan tasbih. `feature/finance` berisi transaksi,
 anggaran, tabungan, dan grafik. `feature/health` berisi program latihan, pustaka gerakan, timer,
-air minum, dan jurnal tidur. Modul `learning`, `growth`, dan `utilities`
-ditambahkan pada fasenya masing-masing. `feature/productivity` berisi kalender, tugas, dan pengingat.
+air minum, dan jurnal tidur. `feature/productivity` berisi kalender, tugas, dan pengingat.
+`feature/learning` berisi catatan, flashcard, dan timer fokus. `feature/growth` berisi kebiasaan dan
+jurnal harian. Modul `utilities` belum ada.
 
 ## Roadmap
 
@@ -36,7 +37,7 @@ ditambahkan pada fasenya masing-masing. `feature/productivity` berisi kalender, 
 - [x] 3. Finance (belum diverifikasi di perangkat)
 - [x] 4. Health (belum diverifikasi di perangkat)
 - [x] 5. Productivity (belum diverifikasi di perangkat)
-- [ ] 6. Learning & Self Growth
+- [x] 6. Learning & Self Growth (belum diverifikasi di perangkat)
 - [ ] 7. Integration (Home widget, Insights, Profile, Settings, bahasa)
 - [ ] 8. Quality Assurance
 
@@ -56,7 +57,7 @@ ditambahkan pada fasenya masing-masing. `feature/productivity` berisi kalender, 
   atau melewati batas.
 - Tabungan dicatat terpisah dan tidak dihitung sebagai pengeluaran.
 - Data disimpan di perangkat dan ikut cadangan bila pengguna masuk akun.
-- Database naik lewat migrasi manual (versi 3 di Fase 4), jadi data lama tetap ada.
+- Database naik lewat migrasi manual (versi 5 di Fase 6), jadi data lama tetap ada.
 
 ## Kesehatan
 
@@ -68,8 +69,9 @@ ditambahkan pada fasenya masing-masing. `feature/productivity` berisi kalender, 
 
 ## Akun dan cadangan (Supabase)
 
-- Akun opsional. Yang dicadangkan: keuangan, kesehatan, ayat ditandai, riwayat baca, pengaturan
-  ibadah, dan nama. Foto dan audio tidak ikut.
+- Akun opsional. Yang dicadangkan: catatan, flashcard, sesi fokus, kebiasaan, jurnal, tugas, keuangan,
+  kesehatan, ayat ditandai, riwayat baca, pengaturan ibadah, dan nama. Foto dan audio tidak ikut.
+- Cadangan dibatasi aturan RLS per akun, tetapi tidak dienkripsi ujung ke ujung. Batas ukurannya 5 MB.
 - Ini cadangan penuh satu akun, bukan sinkronisasi per baris. Cadangan di server yang belum pernah
   dilihat HP ini tidak ditimpa tanpa persetujuan pengguna. Pulihkan mengganti seluruh data di HP.
 - URL proyek dan publishable key ada di `data/.../SupabaseApi.kt`. Keduanya memang boleh publik;
@@ -112,7 +114,24 @@ Inter, SIL Open Font License 1.1 (https://github.com/rsms/inter).
   pengingat. Tugas tanggal 31 jatuh di hari terakhir pada bulan yang lebih pendek.
 - Pengingat memakai satu alarm untuk pengingat berikutnya. Tanpa izin alarm tepat waktu, notifikasi
   bisa terlambat beberapa menit.
-- Cadangan versi 2 ikut menyimpan tugas. Memulihkan cadangan lama tidak menghapus tugas di HP.
+- Cadangan versi 2 menambah tugas, versi 3 menambah data Fase 6. Memulihkan cadangan lama tidak
+  menghapus data baru yang ada di HP.
+
+## Belajar
+
+- Catatan tersimpan otomatis saat layar ditutup atau aplikasi ke latar belakang. Catatan yang
+  dikosongkan dihapus.
+- Flashcard memakai jarak pengulangan Leitner: 1, 3, 7, 14, lalu 30 hari. "Lupa" mengulang dari awal,
+  "Ragu" muncul lagi besok. Latihan bebas tidak mengubah jadwal.
+- Timer fokus menyimpan waktu selesai, jadi tetap berjalan saat aplikasi ditutup. Akhir sesi
+  diberitahukan lewat alarm; tanpa izin alarm tepat waktu bisa terlambat beberapa menit. Hanya sesi
+  fokus yang selesai penuh yang dicatat.
+
+## Pengembangan diri
+
+- Kebiasaan dijadwalkan per hari dalam seminggu. Hari di luar jadwal tidak memutus rentetan, dan hari
+  ini yang belum ditandai belum dianggap terlewat.
+- Jurnal satu catatan per hari: suasana hati, cerita, dan dua pertanyaan refleksi.
 
 ## Ilustrasi latihan
 
